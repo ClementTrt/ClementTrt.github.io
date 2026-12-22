@@ -22,11 +22,14 @@ All the text, projects and links are in `content/site.json`.
    - an image: `{"type": "image", "src": "my-image.jpg", "caption": "What it shows"}`
    - a short loop (MP4, a few MB): `{"type": "loop", "src": "my-loop.mp4", "caption": "What it shows"}`
    - a YouTube video: `{"type": "youtube", "src": "VIDEO_ID", "caption": "What it shows"}`, where `VIDEO_ID` is the part after `v=` in the YouTube link
-5. Rebuild the pages:
+5. Search engines and shared links use a short description of each page: `site.description` for the home page, `lead` for the projects list, `summary` for a project, `description` for the CV and About pages. If the address of the site changes, update `site.url`.
+6. Rebuild the pages:
 
 ```
 python build.py
 ```
+
+The graphs on the home and About pages: `home.graph` and `about.graph` choose which one to show, `projects` or `path` (leave empty for none). Both are written in `graphs`, in the same file. The logo is `assets/logo.svg`, and the browser tab icon is `assets/favicon.svg`.
 
 The look of the site (colours, fonts, sizes) is set at the top of `assets/css/site.css`. The animations are set at the top of `assets/js/site.js`.
 

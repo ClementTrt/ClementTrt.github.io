@@ -58,7 +58,7 @@
       g.querySelectorAll("[data-o]").forEach(function (o) {
         var k = o.getAttribute("data-o"), i = g.querySelector('[data-i="' + k + '"]');
         if (!i) return;
-        var A = centre(o), B = centre(i), dx = Math.max(70, Math.abs(B[0] - A[0]) * 0.5);
+        var A = centre(o), B = centre(i), dx = B[0] < A[0] ? 90 : Math.max(70, (B[0] - A[0]) * 0.5);
         var p = document.createElementNS("http://www.w3.org/2000/svg", "path");
         p.setAttribute("d", "M" + A[0] + "," + A[1] + " C" + (A[0] + dx) + "," + A[1] + " " + (B[0] - dx) + "," + B[1] + " " + B[0] + "," + B[1]);
         var exec = k.charAt(0) === "e";
@@ -84,16 +84,23 @@
     };
     requestAnimationFrame(run);
     g.querySelectorAll(".node").forEach(function (n) {
-      var sx, sy, ox, oy;
+      var sx, sy, ox, oy, moved, href = n.getAttribute("data-href"), rest = href ? "" : "grab";
       n.addEventListener("pointerdown", function (e) {
         if (e.target.closest("a")) return;
-        sx = e.clientX; sy = e.clientY; ox = n.offsetLeft; oy = n.offsetTop; n.setPointerCapture(e.pointerId); n.style.cursor = "grabbing";
+        if (e.button) return;
+        moved = false; sx = e.clientX; sy = e.clientY; ox = n.offsetLeft; oy = n.offsetTop; n.setPointerCapture(e.pointerId);
       });
       n.addEventListener("pointermove", function (e) {
         if (sx === undefined) return;
+        if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 5) return;   /* a small move is still a click */
+        moved = true; n.style.cursor = "grabbing";
         n.style.left = ox + e.clientX - sx + "px"; n.style.top = oy + e.clientY - sy + "px"; draw();
       });
-      n.addEventListener("pointerup", function () { sx = undefined; n.style.cursor = "grab"; });
+      n.addEventListener("pointerup", function () {
+        if (sx !== undefined && !moved && href) location.href = href;
+        sx = undefined; n.style.cursor = rest;
+      });
+      n.addEventListener("pointercancel", function () { sx = undefined; n.style.cursor = rest; });
       n.addEventListener("transitionend", draw);
     });
     addEventListener("resize", draw);
