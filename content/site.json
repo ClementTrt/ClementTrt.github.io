@@ -1,0 +1,295 @@
+{
+  "_help": "All the site's text lives here. Edit, then run: python build.py. Media files go in assets/media/. A media item is {type: image|loop|youtube|placeholder, src, caption}. For youtube, src is the video id (the part after v= in the link).",
+  "site": {
+    "name": "Clément T.",
+    "logo": "clement.trt",
+    "role": "Freelance Unreal Engine and C++ developer",
+    "description": "Freelance Unreal Engine and C++ developer: networked gameplay systems, editor tools and Fab-ready plugins.",
+    "language": "en",
+    "contact": {
+      "email": "ct.devpro@gmail.com",
+      "linkedin": "https://www.linkedin.com/in/cl%C3%A9ment-touratier-5536791b1/",
+      "_note": "Leave a field empty to hide it. Anything written here becomes public."
+    }
+  },
+  "home": {
+    "tag": "Available for freelance work",
+    "title_before": "I wire up ",
+    "title_highlight": "gameplay",
+    "title_after": ", tools and plugins.",
+    "lead": "Networked gameplay systems, editor tools and Fab-ready plugins for Unreal Engine, in C++ and Blueprints. From the first prototype to the shipped build.",
+    "cta_main": "Start a project",
+    "cta_alt": "See the work",
+    "graph_comment": "// How a project runs",
+    "graph": [
+      {
+        "id": "n1",
+        "kind": "event",
+        "icon": "◆",
+        "title": "Event: New project",
+        "badge": "Event",
+        "text": "You bring the idea, the constraints and the deadline.",
+        "preview": ""
+      },
+      {
+        "id": "n2",
+        "kind": "func",
+        "icon": "ƒ",
+        "title": "Gameplay systems",
+        "badge": "C++ / BP",
+        "text": "Characters, abilities, replication for online co-op.",
+        "preview": "co-op-prototype"
+      },
+      {
+        "id": "n3",
+        "kind": "tool",
+        "icon": "ƒ",
+        "title": "Tools & plugins",
+        "badge": "Editor",
+        "text": "Editor tools and plugins ready for Fab.",
+        "preview": "connected-speaker"
+      },
+      {
+        "id": "n4",
+        "kind": "return",
+        "icon": "✓",
+        "title": "Shipped build",
+        "badge": "Return",
+        "text": "Packaged, tested, documented.",
+        "preview": ""
+      }
+    ],
+    "services_title": "What I can build for you",
+    "services": [
+      {
+        "title": "Gameplay systems",
+        "text": "Characters, abilities, interactions and game rules, built to be tuned without touching code."
+      },
+      {
+        "title": "Online multiplayer",
+        "text": "Server-driven logic and replication from day one."
+      },
+      {
+        "title": "Editor tools and plugins",
+        "text": "Tools that save your team time, and plugins packaged for Fab."
+      }
+    ],
+    "featured_title": "Featured work",
+    "featured": [
+      "connected-speaker",
+      "co-op-prototype"
+    ]
+  },
+  "projects_page": {
+    "title": "Projects",
+    "lead": "A selection of Unreal Engine and C++ work, from custom engines to online gameplay."
+  },
+  "projects": [
+    {
+      "slug": "connected-speaker",
+      "title": "Connected Speaker",
+      "year": "2026",
+      "summary": "An in-game speaker controlled from a phone by QR code.",
+      "tags": [
+        "UE 5",
+        "C++",
+        "Plugin"
+      ],
+      "role": "Solo",
+      "body": [
+        "A speaker inside the game world that players control from their own phone, after scanning a QR code.",
+        "Built as Unreal Engine plugins (Connected Speaker and Embedded Py)."
+      ],
+      "media": [
+        {
+          "type": "placeholder",
+          "caption": "Loop: the phone controls the speaker"
+        }
+      ]
+    },
+    {
+      "slug": "co-op-prototype",
+      "title": "Co-op animal prototype",
+      "year": "2026",
+      "summary": "Three animals, three abilities, natively online co-op. A prototype in development.",
+      "tags": [
+        "UE 5.8",
+        "Blueprints",
+        "Multiplayer"
+      ],
+      "role": "Solo",
+      "body": [
+        "A cooperative game prototype where each player controls an animal with its own ability: a chicken that glides, a bear that pushes heavy objects, a monkey that climbs.",
+        "Built for online play from the start: server-driven logic and replication.",
+        "Still in development: a playable prototype, with first playtests done."
+      ],
+      "media": [
+        {
+          "type": "placeholder",
+          "caption": "Loop: the chicken glides"
+        }
+      ]
+    },
+    {
+      "slug": "the-armonizer",
+      "title": "The ArmOnizer",
+      "year": "2025",
+      "summary": "An adventure game demo on a custom low-level DirectX 12 engine, with a team I put together.",
+      "tags": [
+        "C++",
+        "DirectX 12",
+        "Team lead"
+      ],
+      "role": "Team lead",
+      "body": [
+        "A student adventure game demo, made from June to September 2025 on a custom low-level 3D engine written with DirectX 12.",
+        "I recruited the multidisciplinary team (two developers, two artists) and managed the whole project."
+      ],
+      "media": [
+        {
+          "type": "placeholder",
+          "caption": "Video: gameplay"
+        }
+      ]
+    },
+    {
+      "slug": "directx12-engine",
+      "title": "DirectX 12 engine",
+      "year": "2025",
+      "summary": "A 3D game engine with an ECS architecture.",
+      "tags": [
+        "C++",
+        "DirectX 12",
+        "ECS"
+      ],
+      "role": "Team",
+      "body": [
+        "A 3D game engine written in C++ on DirectX 12, built around an entity component system (ECS)."
+      ],
+      "media": [
+        {
+          "type": "placeholder",
+          "caption": "Image: engine running"
+        }
+      ]
+    },
+    {
+      "slug": "multiplayer-server",
+      "title": "Multiplayer server",
+      "year": "2025",
+      "summary": "A simple networked multiplayer game.",
+      "tags": [
+        "C++",
+        "SFML",
+        "Networking"
+      ],
+      "role": "Team",
+      "body": [
+        "A simple networked multiplayer game with a client-server architecture over UDP, written in C++ with SFML."
+      ],
+      "media": [
+        {
+          "type": "placeholder",
+          "caption": "Loop: two clients playing"
+        }
+      ]
+    },
+    {
+      "slug": "multithreading",
+      "title": "Multithreading",
+      "year": "2025",
+      "summary": "A program optimised with multithreading, without std::thread.",
+      "tags": [
+        "C++",
+        "CMake",
+        "Raylib",
+        "ImGui"
+      ],
+      "role": "Team",
+      "body": [
+        "A program optimised with multithreading, without using std::thread, written in C++ with CMake, Raylib and ImGui."
+      ],
+      "media": [
+        {
+          "type": "placeholder",
+          "caption": "Image: timings before and after"
+        }
+      ]
+    }
+  ],
+  "cv": {
+    "title": "CV",
+    "lead": "Engineer turned C++ and Unreal Engine developer.",
+    "sections": [
+      {
+        "title": "Education",
+        "items": [
+          {
+            "when": "2024 – 2026",
+            "what": "Bachelor's degree in software development, game engine specialisation (Gaming Campus, Lyon)"
+          },
+          {
+            "when": "2020 – 2023",
+            "what": "General engineering degree, work-study (CESI, Rouen)"
+          }
+        ]
+      },
+      {
+        "title": "Experience",
+        "items": [
+          {
+            "when": "2020 – 2023",
+            "what": "Project engineer, work-study, nuclear ventilation: sizing of air-handling installations, technical notes, operating procedures, project management"
+          },
+          {
+            "when": "4 months",
+            "what": "Engineering internship at the University of Nevada, Reno, with the US Agricultural Research Service: research on the environmental impact of wildfires"
+          }
+        ]
+      },
+      {
+        "title": "Skills",
+        "items": [
+          {
+            "when": "Engines",
+            "what": "Unreal Engine 5 (C++, Blueprints), Unity, custom DirectX 12 engine"
+          },
+          {
+            "when": "Languages",
+            "what": "C++, C#"
+          },
+          {
+            "when": "Libraries",
+            "what": "DirectX 12, OpenGL, SFML, Raylib, ImGui"
+          },
+          {
+            "when": "Tools",
+            "what": "Visual Studio 2022, CMake"
+          }
+        ]
+      },
+      {
+        "title": "Languages",
+        "items": [
+          {
+            "when": "English",
+            "what": "Fluent: TOEFL 100/120 (2020), TOEIC 950/990 (2023), two years living in England"
+          },
+          {
+            "when": "French",
+            "what": "Native"
+          }
+        ]
+      }
+    ],
+    "pdf": ""
+  },
+  "about": {
+    "title": "About",
+    "body": [
+      "I trained as a general engineer (CESI, 2020 – 2023, work-study as a project engineer in nuclear ventilation) before moving to software development, and to games in particular, with a Bachelor's degree in software development specialised in game engines (Gaming Campus, 2024 – 2026).",
+      "I now build gameplay systems, tools and plugins with Unreal Engine and C++. In the longer run, I'm drawn to virtual, augmented and mixed reality.",
+      "Outside work: martial arts, Asian culture and, of course, video games."
+    ]
+  }
+}
