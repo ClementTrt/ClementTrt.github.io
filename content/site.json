@@ -14,7 +14,7 @@
     }
   },
   "home": {
-    "tag": "Available for freelance work",
+    "tag": "Available from January 2027",
     "title_before": "I build ",
     "title_highlight": "gameplay and tools",
     "title_after": " for your game.",
@@ -60,7 +60,7 @@
         {"kind": "event", "icon": "◆", "title": "Engineering", "badge": "2020 – 23", "text": "General engineering degree at CESI, with work-study in nuclear ventilation.", "out": "Projects"},
         {"kind": "func", "icon": "ƒ", "title": "Game engines", "badge": "2024 – 26", "text": "Bachelor's degree at Gaming Campus, specialised in game engines.", "out": "C++"},
         {"kind": "tool", "icon": "ƒ", "title": "Unreal Engine", "badge": "2026", "text": "Connected Speaker and an online co-op prototype.", "out": "Unreal"},
-        {"kind": "return", "icon": "✓", "title": "Freelance", "badge": "Now", "text": "Gameplay first, plus the tools and plugins your project needs."}
+        {"kind": "return", "icon": "✓", "title": "Freelance", "badge": "2027", "text": "Gameplay first, plus the tools and plugins your project needs."}
       ]
     }
   },
@@ -73,7 +73,7 @@
       "slug": "co-op-prototype",
       "title": "Co-op animal prototype",
       "year": "2026",
-      "summary": "Three animals, three abilities, natively online co-op. A prototype in development.",
+      "summary": "Three animals, three abilities, one online co-op game. A prototype in development.",
       "tags": [
         "UE 5.8",
         "Blueprints",
@@ -97,7 +97,7 @@
       "slug": "connected-speaker",
       "title": "Connected Speaker",
       "year": "2026",
-      "summary": "An in-game speaker controlled from a phone by QR code.",
+      "summary": "An in-game speaker that players control from their phone after scanning a QR code.",
       "tags": [
         "UE 5",
         "C++",
@@ -205,7 +205,7 @@
   "cv": {
     "title": "CV",
     "description": "CV of Clément T., gameplay developer with Unreal Engine and C++: education, experience, skills and languages.",
-    "lead": "Engineer turned gameplay developer, with Unreal Engine and C++.",
+    "lead": "Engineer turned gameplay developer, working with Unreal Engine and C++.",
     "sections": [
       {
         "title": "Education",
@@ -225,7 +225,7 @@
         "items": [
           {
             "when": "2020 – 2023",
-            "what": "Project engineer, work-study, nuclear ventilation: sizing of air-handling installations, technical notes, operating procedures, project management"
+            "what": "Project engineer, work-study, nuclear ventilation: sizing of air-handling systems, technical notes, operating procedures, project management"
           },
           {
             "when": "4 months",
@@ -277,7 +277,7 @@
     "body": [
       "I trained as a general engineer (CESI, 2020 – 2023, work-study as a project engineer in nuclear ventilation) before moving to software development, and to games in particular, with a Bachelor's degree in software development specialised in game engines (Gaming Campus, 2024 – 2026).",
       "What I enjoy most is gameplay: game logic that directly shapes what the player experiences. That is why I started my own small co-op game, still a prototype and still without an official name.",
-      "I work with Unreal Engine and C++, and I build tools and plugins too. In the longer run, I'm drawn to virtual, augmented and mixed reality.",
+      "I work with Unreal Engine and C++, and I build tools and plugins too. In the longer term, I'm drawn to virtual, augmented and mixed reality.",
       "Outside work: martial arts, Asian culture and, of course, video games."
     ]
   }

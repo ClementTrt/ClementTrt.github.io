@@ -18,7 +18,8 @@
 
   /* Visitors who ask their system for less motion: videos wait for a click, the background and the graph stay still. */
   if (reduce) document.querySelectorAll("video").forEach(function (v) {
-    v.removeAttribute("autoplay"); v.autoplay = false; v.pause(); v.controls = true;
+    v.removeAttribute("autoplay"); v.autoplay = false; v.pause();
+    if (!v.closest(".card, .node")) v.controls = true;   /* inside a link, controls would catch the click */
   });
 
   /* ===== Background ===== */

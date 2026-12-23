@@ -22,6 +22,7 @@ OUT = HERE / "docs"
 WIRE_COLORS = ["violet", "blue", "amber"]   # coloured wires between the graph's nodes (names of colours in site.css)
 YOUTUBE_HOST = "https://www.youtube-nocookie.com/embed/"  # privacy-enhanced YouTube player
 NODE_KINDS = ["event", "func", "tool", "return"]   # kinds of nodes (their colours are in site.css)
+PLACEHOLDER_TEXT = "Footage coming soon"   # shown where a project has no image yet (its caption is only a note for you)
 MAX_MEDIA_MB = 10   # a heavier image or loop gives a warning
 # ====================
 
@@ -74,6 +75,8 @@ def check(data):
         slugs.append(slug)
         for j, m in enumerate(p.get("media", []), 1):
             check_media(m, f"{where}, media {j}", warnings, placeholders)
+            if j == 1 and m.get("type") == "youtube" and not m.get("poster"):
+                warnings.append(f'{where}, media 1: a YouTube video needs a "poster" image, shown on the project card.')
 
     for slug in data["home"].get("featured", []):
         if slug not in slugs:
@@ -138,6 +141,8 @@ def check_media(m, where, warnings, placeholders):
         size = (ASSETS / "media" / src).stat().st_size / 1e6
         if size > MAX_MEDIA_MB:
             warnings.append(f"{where}: {src} weighs {size:.0f} MB (advised: {MAX_MEDIA_MB} MB at most). Shrink it, or put long videos on YouTube.")
+    if m.get("poster") and not has_file(m["poster"]):
+        warnings.append(f'{where}: the poster assets/media/{m["poster"]} does not exist (check the spelling and the capitals).')
     if kind in ("image", "loop", "youtube") and not m.get("caption"):
         warnings.append(f'{where}: no "caption" (it is also what screen readers say).')
 
@@ -168,7 +173,17 @@ def media_html(item, root, extra_class=""):
         return (f'<div class="{cls}"><iframe src="{YOUTUBE_HOST}{esc(src)}" title="{cap}" loading="lazy" '
                 f'allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" '
                 f'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>')
-    return f'<div class="{cls} ph"><span><em>▶</em>{cap}</span></div>'
+    return f'<div class="{cls} ph"><span>{esc(PLACEHOLDER_TEXT)}</span></div>'
+
+
+def still(item):
+    """The media as shown inside a link (project card, graph node): never a player, which would catch the click.
+    A YouTube video shows its "poster" image, or a placeholder if it has none."""
+    if item.get("type") != "youtube":
+        return item
+    if item.get("poster"):
+        return {"type": "image", "src": item["poster"], "caption": item.get("caption", "")}
+    return {"type": "placeholder", "caption": item.get("caption", "")}
 
 
 def chips(tags):
@@ -177,7 +192,7 @@ def chips(tags):
 
 def card(p, root, level=3):
     first = p["media"][0] if p.get("media") else {"type": "placeholder", "caption": p["title"]}
-    return (f'<a class="card" href="{root}projects/{esc(p["slug"])}/index.html">{media_html(first, root)}'
+    return (f'<a class="card" href="{root}projects/{esc(p["slug"])}/index.html">{media_html(still(first), root)}'
             f'<div class="body"><div class="meta">{esc(p.get("year", ""))} · {esc(p.get("role", ""))}</div>'
             f'<h{level}>{esc(p["title"])}</h{level}><p>{esc(p["summary"])}</p>{chips(p.get("tags", []))}</div></a>')
 
@@ -206,7 +221,7 @@ def graph_html(graph, projects, root):
         href = f'{root}projects/{esc(project["slug"])}/index.html' if project else ""
         prev = ""
         if project and project.get("media"):
-            m = project["media"][0]
+            m = still(project["media"][0])
             if m.get("type") == "image" and m.get("src"):
                 prev = f'<div class="prev"><img src="{root}assets/media/{esc(m["src"])}" alt=""></div>'
             elif m.get("type") == "loop" and m.get("src"):
