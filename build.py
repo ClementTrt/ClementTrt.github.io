@@ -46,11 +46,11 @@ def chips(tags):
     return '<div class="chips">' + "".join(f"<i>{esc(t)}</i>" for t in tags) + "</div>"
 
 
-def card(p, root):
+def card(p, root, level=3):
     first = p["media"][0] if p.get("media") else {"type": "placeholder", "caption": p["title"]}
     return (f'<a class="card" href="{root}projects/{esc(p["slug"])}/index.html">{media_html(first, root)}'
             f'<div class="body"><div class="meta">{esc(p.get("year", ""))} · {esc(p.get("role", ""))}</div>'
-            f'<h3>{esc(p["title"])}</h3><p>{esc(p["summary"])}</p>{chips(p.get("tags", []))}</div></a>')
+            f'<h{level}>{esc(p["title"])}</h{level}><p>{esc(p["summary"])}</p>{chips(p.get("tags", []))}</div></a>')
 
 
 def graph_html(graph, projects, root):
@@ -58,7 +58,8 @@ def graph_html(graph, projects, root):
         return ""
     by_slug = {p["slug"]: p for p in projects}
     nodes = graph["nodes"][:len(WIRE_COLORS) + 1]
-    parts = [f'<div class="comment"><span>{esc(graph["comment"])}</span></div>',
+    title = f'<span>{esc(graph["comment"])}</span>' if graph.get("comment") else ""
+    parts = [f'<div class="comment">{title}</div>',
              '<svg id="wires" aria-hidden="true"><defs><filter id="gl" x="-200%" y="-200%" width="500%" height="500%">'
              '<feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/>'
              '</feMerge></filter></defs><g id="paths"></g><circle id="pulse" class="pulse" r="5"/></svg>']
@@ -94,7 +95,8 @@ def graph_html(graph, projects, root):
 def page(tpl, site, root, title, content, current, body_class="", path="", description=""):
     nav_items = [("home", "Services", "index.html"), ("projects", "Projects", "projects/index.html"),
                  ("cv", "CV", "cv/index.html"), ("about", "About", "about/index.html")]
-    nav = "".join(f'<a class="{"on" if key == current else ""}" href="{root}{href}">{label}</a>'
+    on = ' class="on" aria-current="page"'
+    nav = "".join(f'<a{on if key == current else ""} href="{root}{href}">{label}</a>'
                   for key, label, href in nav_items)
     contact = []
     if site["contact"].get("email"):
@@ -146,7 +148,7 @@ def main():
     root = "../"
     pp = data["projects_page"]
     content = (f'<div class="wrap page-head"><h1>{esc(pp["title"])}</h1><p class="lead">{esc(pp["lead"])}</p></div>'
-               f'<section class="wrap" style="padding-top:0"><div class="cards">{"".join(card(p, root) for p in projects)}</div></section>')
+               f'<section class="wrap" style="padding-top:0"><div class="cards">{"".join(card(p, root, 2) for p in projects)}</div></section>')
     write(OUT / "projects" / "index.html", page(tpl, site, root, f'{pp["title"]} · {site["name"]}', content, "projects",
                                                path="projects/", description=pp["lead"]))
 

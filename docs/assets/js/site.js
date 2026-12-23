@@ -16,6 +16,11 @@
 
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* Visitors who ask their system for less motion: videos wait for a click, the background and the graph stay still. */
+  if (reduce) document.querySelectorAll("video").forEach(function (v) {
+    v.removeAttribute("autoplay"); v.autoplay = false; v.pause(); v.controls = true;
+  });
+
   /* ===== Background ===== */
   var cv = document.getElementById("bg");
   if (cv && cv.getContext) {
@@ -25,8 +30,9 @@
       W = cv.width = innerWidth * d; H = cv.height = innerHeight * d;
       cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px";
     };
-    addEventListener("resize", resize); resize();
-    addEventListener("mousemove", function (e) { var d = window.devicePixelRatio || 1; mx = e.clientX * d; my = e.clientY * d; });
+    resize();
+    addEventListener("resize", function () { resize(); if (reduce) frame(t0); });
+    if (!reduce) addEventListener("mousemove", function (e) { var d = window.devicePixelRatio || 1; mx = e.clientX * d; my = e.clientY * d; });
     var frame = function (now) {
       var d = window.devicePixelRatio || 1, s = SETTINGS.gridStep * d, off = reduce ? 0 : ((now - t0) / SETTINGS.gridDrift * d) % s;
       var R = SETTINGS.lightRadius * d;
@@ -40,7 +46,7 @@
           cx.beginPath(); cx.arc(X, Y, ((big ? 1.6 : 1) + k * 1.6) * d, 0, 6.283); cx.fill();
         }
       }
-      requestAnimationFrame(frame);
+      if (!reduce) requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
   }
@@ -70,7 +76,7 @@
     };
     var step = 0, st = performance.now();
     var run = function (now) {
-      if (execPaths.length && !reduce) {
+      if (execPaths.length) {
         var cur = execPaths[step % execPaths.length], p = cur[0], a = cur[1], b = cur[2], e = now - st;
         if (e < SETTINGS.pulseDuration) {
           var L = p.getTotalLength(), q = p.getPointAtLength(L * (e / SETTINGS.pulseDuration));
@@ -82,7 +88,7 @@
       }
       requestAnimationFrame(run);
     };
-    requestAnimationFrame(run);
+    if (!reduce) requestAnimationFrame(run);
     g.querySelectorAll(".node").forEach(function (n) {
       var sx, sy, ox, oy, moved, href = n.getAttribute("data-href"), rest = href ? "" : "grab";
       n.addEventListener("pointerdown", function (e) {

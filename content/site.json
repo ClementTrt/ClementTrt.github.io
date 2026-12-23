@@ -44,9 +44,9 @@
     ]
   },
   "graphs": {
-    "_note": "home.graph and about.graph choose the one shown on each of these pages: projects, path, or empty for none. A node's project (a slug) makes it open that project's page. out is the label of the coloured wire to the next node. Four nodes at most.",
+    "_note": "home.graph and about.graph choose the one shown on each of these pages: projects, path, or empty for none. A node's project (a slug) makes it open that project's page. out is the label of the coloured wire to the next node. Four nodes at most. comment is an optional title for the frame (empty: no title).",
     "projects": {
-      "comment": "// Selected work",
+      "comment": "",
       "nodes": [
         {"kind": "event", "icon": "◆", "title": "Event: Play", "badge": "Start", "text": "Click a project to open it. You can also drag the nodes around.", "out": "Gameplay"},
         {"kind": "func", "icon": "ƒ", "title": "Co-op prototype", "badge": "UE 5.8", "text": "Three animals, three abilities, online co-op.", "project": "co-op-prototype", "out": "Unreal"},
@@ -55,7 +55,7 @@
       ]
     },
     "path": {
-      "comment": "// My path",
+      "comment": "",
       "nodes": [
         {"kind": "event", "icon": "◆", "title": "Engineering", "badge": "2020 – 23", "text": "General engineering degree at CESI, with work-study in nuclear ventilation.", "out": "Projects"},
         {"kind": "func", "icon": "ƒ", "title": "Game engines", "badge": "2024 – 26", "text": "Bachelor's degree at Gaming Campus, specialised in game engines.", "out": "C++"},
