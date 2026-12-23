@@ -29,6 +29,8 @@ All the text, projects and links are in `content/site.json`.
 python build.py
 ```
 
+The script checks `site.json` first. An **ERROR** stops it and nothing is written. A **WARNING** (missing image, unknown project, file too heavy, old page still published) does not stop it: read the list at the end before you publish.
+
 The graphs on the home and About pages: `home.graph` and `about.graph` choose which one to show, `projects` or `path` (leave empty for none). Both are written in `graphs`, in the same file. The logo is `assets/logo.svg`, and the browser tab icon is `assets/favicon.svg`.
 
 The look of the site (colours, fonts, sizes) is set at the top of `assets/css/site.css`. The animations are set at the top of `assets/js/site.js`.

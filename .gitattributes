@@ -1,0 +1,8 @@
+# Same line endings (LF) on every computer; fonts and media are left untouched.
+* text=auto eol=lf
+*.woff2 binary
+*.mp4 binary
+*.jpg binary
+*.png binary
+*.webp binary
+*.pdf binary
