@@ -23,14 +23,14 @@
       ],
       "media": [
         {
-          "type": "placeholder",
-          "caption": "Loop: the chicken glides"
-        },
-        {
           "type": "youtube",
           "src": "https://www.youtube.com/watch?v=lRsXn1QJIEk",
           "caption": "test vidéo youtube",
           "poster": ""
+        },
+        {
+          "type": "placeholder",
+          "caption": "Loop: the chicken glides"
         }
       ]
     },
