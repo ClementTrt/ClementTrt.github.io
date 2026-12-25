@@ -1,0 +1,13 @@
+{
+  "about": {
+    "title": "About",
+    "graph": "path",
+    "description": "About Clément T., a general engineer who moved to game development with Unreal Engine and C++.",
+    "body": [
+      "I trained as a general engineer (CESI, 2020 – 2023, work-study as a project engineer in nuclear ventilation) before moving to software development, and to games in particular, with a Bachelor's degree in software development specialised in game engines (Gaming Campus, 2024 – 2026).",
+      "What I enjoy most is gameplay: game logic that directly shapes what the player experiences. That is why I started my own small co-op game, still a prototype and still without an official name.",
+      "I work with Unreal Engine and C++, and I build tools and plugins too. In the longer term, I'm drawn to virtual, augmented and mixed reality.",
+      "Outside work: martial arts, Asian culture and, of course, video games."
+    ]
+  }
+}

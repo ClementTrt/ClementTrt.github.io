@@ -1,0 +1,16 @@
+{
+  "interface": {
+    "menu": "Main",
+    "skip": "Skip to content",
+    "nav_home": "Services",
+    "nav_projects": "Projects",
+    "nav_cv": "CV",
+    "nav_about": "About",
+    "all_projects": "All projects",
+    "open_project": "Open project",
+    "year": "Year",
+    "role": "Role",
+    "download_pdf": "Download the PDF",
+    "no_media": "Footage coming soon"
+  }
+}

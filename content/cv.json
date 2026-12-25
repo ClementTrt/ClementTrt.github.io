@@ -1,0 +1,70 @@
+{
+  "cv": {
+    "title": "CV",
+    "description": "CV of Clément T., gameplay developer with Unreal Engine and C++: education, experience, skills and languages.",
+    "lead": "Engineer turned gameplay developer, working with Unreal Engine and C++.",
+    "sections": [
+      {
+        "title": "Education",
+        "items": [
+          {
+            "when": "2024 – 2026",
+            "what": "Bachelor's degree in software development, game engine specialisation (Gaming Campus, Lyon)"
+          },
+          {
+            "when": "2020 – 2023",
+            "what": "General engineering degree, work-study (CESI, Rouen)"
+          }
+        ]
+      },
+      {
+        "title": "Experience",
+        "items": [
+          {
+            "when": "2020 – 2023",
+            "what": "Project engineer, work-study, nuclear ventilation: sizing of air-handling systems, technical notes, operating procedures, project management"
+          },
+          {
+            "when": "4 months",
+            "what": "Engineering internship at the University of Nevada, Reno, with the US Agricultural Research Service: research on the environmental impact of wildfires"
+          }
+        ]
+      },
+      {
+        "title": "Skills",
+        "items": [
+          {
+            "when": "Engines",
+            "what": "Unreal Engine 5 (C++, Blueprints), Unity, custom DirectX 12 engine"
+          },
+          {
+            "when": "Languages",
+            "what": "C++, C#"
+          },
+          {
+            "when": "Libraries",
+            "what": "DirectX 12, OpenGL, SFML, Raylib, ImGui"
+          },
+          {
+            "when": "Tools",
+            "what": "Visual Studio 2022, CMake"
+          }
+        ]
+      },
+      {
+        "title": "Languages",
+        "items": [
+          {
+            "when": "English",
+            "what": "Fluent: TOEFL 100/120 (2020), TOEIC 950/990 (2023), two years living in England"
+          },
+          {
+            "when": "French",
+            "what": "Native"
+          }
+        ]
+      }
+    ],
+    "pdf": ""
+  }
+}

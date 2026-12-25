@@ -1,0 +1,32 @@
+{
+  "home": {
+    "tag": "Available from January 2027",
+    "title_before": "I build ",
+    "title_highlight": "gameplay and tools",
+    "title_after": " for your game.",
+    "lead": "Game mechanics, abilities and online co-op for Unreal Engine, in C++ and Blueprints. I also build the tools and plugins behind them when a project needs it.",
+    "cta_main": "Contact me",
+    "cta_alt": "See the work",
+    "graph": "projects",
+    "services_title": "What I can build for you",
+    "services": [
+      {
+        "title": "Gameplay systems",
+        "text": "Characters, abilities, interactions and game rules: what the player does, sees and feels."
+      },
+      {
+        "title": "Online multiplayer",
+        "text": "Server-driven logic and replication from day one."
+      },
+      {
+        "title": "Editor tools and plugins",
+        "text": "Tools that save your team time, and plugins packaged for Fab."
+      }
+    ],
+    "featured_title": "Featured work",
+    "featured": [
+      "co-op-prototype",
+      "connected-speaker"
+    ]
+  }
+}

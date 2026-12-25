@@ -1,10 +1,10 @@
-"""Build the site: reads content/site.json and templates/base.html, writes the finished pages to docs/.
+"""Build the site: reads content/*.json and templates/base.html, writes the finished pages to docs/.
 
 Usage (from this folder):  python build.py
 Python 3.8 or later, nothing to install. docs/ is the folder GitHub Pages publishes.
 The script overwrites the pages it makes; it never deletes anything. A page or media file
-you remove from site.json stays in docs/ until you delete it yourself (the script lists them).
-Mistakes in site.json: an error stops the script before anything is written; a warning does not.
+you remove from the content stays in docs/ until you delete it yourself (the script lists them).
+Mistakes in the content: an error stops the script before anything is written; a warning does not.
 """
 import html
 import json
@@ -15,14 +15,14 @@ from pathlib import Path
 
 # ===== SETTINGS =====
 HERE = Path(__file__).resolve().parent
-CONTENT = HERE / "content" / "site.json"
+CONTENT = HERE / "content"   # one file per part of the site
 TEMPLATE = HERE / "templates" / "base.html"
 ASSETS = HERE / "assets"
 OUT = HERE / "docs"
 WIRE_COLORS = ["violet", "blue", "amber"]   # coloured wires between the graph's nodes (names of colours in site.css)
 YOUTUBE_HOST = "https://www.youtube-nocookie.com/embed/"  # privacy-enhanced YouTube player
 NODE_KINDS = ["event", "func", "tool", "return"]   # kinds of nodes (their colours are in site.css)
-PLACEHOLDER_TEXT = "Footage coming soon"   # shown where a project has no image yet (its caption is only a note for you)
+MEDIA_PATH = "/assets/media/"   # the online editor writes this before a media file's name
 MAX_MEDIA_MB = 10   # a heavier image or loop gives a warning
 # ====================
 
@@ -35,7 +35,10 @@ REQUIRED = {   # fields the pages cannot do without
     "projects_page": ["title", "lead"],
     "cv": ["title", "lead", "sections"],
     "about": ["title", "body"],
+    "interface": ["menu", "skip", "nav_home", "nav_projects", "nav_cv", "nav_about", "all_projects", "open_project",
+                  "year", "role", "download_pdf", "no_media"],
 }
+UI = {}   # the words of the menu and buttons (content/interface.json), filled by main()
 
 
 def check(data):
@@ -109,7 +112,7 @@ def check(data):
     if (OUT / "projects").is_dir():
         for d in sorted((OUT / "projects").iterdir()):
             if d.is_dir() and d.name not in slugs:
-                warnings.append(f"docs/projects/{d.name}: this page is no longer in site.json but is still published. Delete the folder yourself if you no longer want it.")
+                warnings.append(f"docs/projects/{d.name}: this page is no longer in the content but is still published. Delete the folder yourself if you no longer want it.")
     if (OUT / "assets").is_dir():
         for f in sorted((OUT / "assets").rglob("*")):
             rel = f.relative_to(OUT / "assets")
@@ -148,11 +151,35 @@ def check_media(m, where, warnings, placeholders):
 
 
 def load():
-    try:
-        return json.loads(CONTENT.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as e:
-        sys.exit(f"ERROR in content/site.json, line {e.lineno}, column {e.colno}: {e.msg}.\n"
-                 "Often a comma or a quote is missing or left over, on this line or the one before.\nNothing was written.")
+    """Read every file of content/ into one dictionary."""
+    data, origin = {}, {}
+    for f in sorted(CONTENT.glob("*.json")):
+        try:
+            parts = json.loads(f.read_text(encoding="utf-8-sig"))
+        except json.JSONDecodeError as e:
+            sys.exit(f"ERROR in content/{f.name}, line {e.lineno}, column {e.colno}: {e.msg}.\n"
+                     "Often a comma or a quote is missing or left over, on this line or the one before.\nNothing was written.")
+        for part, value in parts.items():
+            if part in data:
+                sys.exit(f'ERROR: the part "{part}" is both in content/{origin[part]} and in content/{f.name}.\nNothing was written.')
+            data[part], origin[part] = clean(value), f.name
+    return data
+
+
+def clean(value):
+    """Accept what the online editor writes: /assets/media/name.jpg for a file, a whole link for a YouTube video."""
+    if isinstance(value, list):
+        return [clean(v) for v in value]
+    if isinstance(value, dict):
+        value = {k: clean(v) for k, v in value.items()}
+        if value.get("type") == "youtube":
+            found = re.search(r"(?:youtu\.be/|[?&]v=|/(?:shorts|embed|live)/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])", str(value.get("src", "")))
+            if found:
+                value["src"] = found.group(1)
+        return value
+    if isinstance(value, str) and value.startswith(MEDIA_PATH):
+        return value[len(MEDIA_PATH):]
+    return value
 
 
 def esc(text):
@@ -173,7 +200,7 @@ def media_html(item, root, extra_class=""):
         return (f'<div class="{cls}"><iframe src="{YOUTUBE_HOST}{esc(src)}" title="{cap}" loading="lazy" '
                 f'allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" '
                 f'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>')
-    return f'<div class="{cls} ph"><span>{esc(PLACEHOLDER_TEXT)}</span></div>'
+    return f'<div class="{cls} ph"><span>{esc(UI["no_media"])}</span></div>'
 
 
 def still(item):
@@ -226,7 +253,7 @@ def graph_html(graph, projects, root):
                 prev = f'<div class="prev"><img src="{root}assets/media/{esc(m["src"])}" alt=""></div>'
             elif m.get("type") == "loop" and m.get("src"):
                 prev = f'<div class="prev"><video src="{root}assets/media/{esc(m["src"])}" autoplay muted loop playsinline></video></div>'
-        link = f'<a class="open" href="{href}" aria-label="Open project: {esc(project["title"])}">Open project →</a>' if project else ""
+        link = f'<a class="open" href="{href}" aria-label="{esc(UI["open_project"])}: {esc(project["title"])}">{esc(UI["open_project"])} →</a>' if project else ""
         parts.append(
             f'<div class="node pos{i} {esc(n["kind"])}"' + (f' data-href="{href}"' if href else "") + '>'
             f'<header>{esc(n["icon"])} {esc(n["title"])}<small>{esc(n["badge"])}</small></header>'
@@ -237,10 +264,10 @@ def graph_html(graph, projects, root):
 
 
 def page(tpl, site, root, title, content, current, body_class="", path="", description=""):
-    nav_items = [("home", "Services", "index.html"), ("projects", "Projects", "projects/index.html"),
-                 ("cv", "CV", "cv/index.html"), ("about", "About", "about/index.html")]
+    nav_items = [("home", UI["nav_home"], "index.html"), ("projects", UI["nav_projects"], "projects/index.html"),
+                 ("cv", UI["nav_cv"], "cv/index.html"), ("about", UI["nav_about"], "about/index.html")]
     on = ' class="on" aria-current="page"'
-    nav = "".join(f'<a{on if key == current else ""} href="{root}{href}">{label}</a>'
+    nav = "".join(f'<a{on if key == current else ""} href="{root}{href}">{esc(label)}</a>'
                   for key, label, href in nav_items)
     contact = []
     if site["contact"].get("email"):
@@ -250,7 +277,8 @@ def page(tpl, site, root, title, content, current, body_class="", path="", descr
     values = {"lang": site.get("language", "en"), "title": esc(title), "description": esc(description or site["description"]),
               "url": esc(site["url"].rstrip("/") + "/" + path),
               "root": root, "body_class": body_class, "logo": esc(site["logo"]), "nav": nav, "content": content,
-              "name": esc(site["name"]), "role": esc(site["role"]), "contact": "".join(contact)}
+              "name": esc(site["name"]), "role": esc(site["role"]), "contact": "".join(contact),
+              "menu": esc(UI["menu"]), "skip": esc(UI["skip"])}
     return re.sub(r"\{\{(\w+)\}\}", lambda m: values.get(m.group(1), m.group(0)), tpl)   # one pass: the content is never replaced
 
 
@@ -267,7 +295,8 @@ def main():
     data = load()
     errors, warnings, placeholders = check(data)
     if errors:
-        sys.exit("ERROR in content/site.json:\n" + "\n".join("  - " + e for e in errors) + "\nNothing was written.")
+        sys.exit("ERROR in the content (folder content/):\n" + "\n".join("  - " + e for e in errors) + "\nNothing was written.")
+    UI.update(data["interface"])
     tpl = TEMPLATE.read_text(encoding="utf-8")
     site, home, projects = data["site"], data["home"], data["projects"]
     by_slug = {p["slug"]: p for p in projects}
@@ -278,16 +307,19 @@ def main():
     featured = "".join(card(by_slug[s], root) for s in home["featured"] if s in by_slug)
     services = "".join(f'<div class="service"><h3>{esc(s["title"])}</h3><p>{esc(s["text"])}</p></div>' for s in home["services"])
     first_contact = "mailto:" + site["contact"]["email"] if site["contact"].get("email") else (site["contact"].get("linkedin") or "#")
+    # The editor removes the spaces around a text, so they are put back here
+    h1 = " ".join(t for t in (esc(home["title_before"].strip()), f'<span class="grad">{esc(home["title_highlight"].strip())}</span>',
+                              esc(home["title_after"].strip())) if t)
     content = (
         f'<div class="hero"><div><div class="tag"><b></b>{esc(home["tag"])}</div>'
-        f'<h1>{esc(home["title_before"])}<span class="grad">{esc(home["title_highlight"])}</span>{esc(home["title_after"])}</h1>'
+        f'<h1>{h1}</h1>'
         f'<p class="lead">{esc(home["lead"])}</p><div class="ctas">'
         f'<a class="cta main" href="{esc(first_contact)}"><span class="pin-x"></span>{esc(home["cta_main"])}</a>'
         f'<a class="cta alt" href="#work">{esc(home["cta_alt"])}</a></div></div>'
         f'{graph_html(data["graphs"].get(home.get("graph")), projects, root)}</div>'
         f'<section class="wrap"><h2>{esc(home["services_title"])}</h2><p class="sub"></p><div class="services">{services}</div></section>'
         f'<section class="wrap" id="work"><h2>{esc(home["featured_title"])}</h2><p class="sub"></p>'
-        f'<div class="cards two">{featured}</div><p class="sub"><a class="cta alt" href="projects/index.html">All projects</a></p></section>')
+        f'<div class="cards two">{featured}</div><p class="sub"><a class="cta alt" href="projects/index.html">{esc(UI["all_projects"])}</a></p></section>')
     write(OUT / "index.html", page(tpl, site, root, f'{site["name"]} · {site["role"]}', content, "home", "home"))
 
     # Projects list
@@ -303,11 +335,11 @@ def main():
     for p in projects:
         gallery = "".join(f'<figure>{media_html(m, root)}' + ("" if m.get("type", "placeholder") == "placeholder" else f'<figcaption>{esc(m.get("caption", ""))}</figcaption>') + "</figure>" for m in p.get("media", []))
         body = "".join(f"<p>{esc(t)}</p>" for t in p.get("body", []))
-        content = (f'<div class="wrap page-head"><a class="back" href="{root}projects/index.html">← All projects</a>'
+        content = (f'<div class="wrap page-head"><a class="back" href="{root}projects/index.html">← {esc(UI["all_projects"])}</a>'
                    f'<h1>{esc(p["title"])}</h1><p class="lead">{esc(p["summary"])}</p></div>'
                    f'<section class="wrap" style="padding-top:0"><div class="project-grid"><div><div class="gallery">{gallery}</div>'
                    f'<div class="prose" style="margin-top:34px">{body}</div></div>'
-                   f'<aside class="facts"><dl><dt>Year</dt><dd>{esc(p.get("year", ""))}</dd><dt>Role</dt><dd>{esc(p.get("role", ""))}</dd></dl>'
+                   f'<aside class="facts"><dl><dt>{esc(UI["year"])}</dt><dd>{esc(p.get("year", ""))}</dd><dt>{esc(UI["role"])}</dt><dd>{esc(p.get("role", ""))}</dd></dl>'
                    f'{chips(p.get("tags", []))}</aside></div></section>')
         write(OUT / "projects" / p["slug"] / "index.html", page(tpl, site, root, f'{p["title"]} · {site["name"]}', content, "projects",
                                                               path=f'projects/{p["slug"]}/', description=p["summary"]))
@@ -318,7 +350,7 @@ def main():
     secs = "".join(f'<div class="cv-section"><h2>{esc(s["title"])}</h2>' +
                    "".join(f'<div class="cv-row"><span>{esc(i["when"])}</span><span>{esc(i["what"])}</span></div>' for i in s["items"]) +
                    "</div>" for s in cv["sections"])
-    pdf = f'<p style="margin-top:20px"><a class="cta alt" href="{root}assets/media/{esc(cv["pdf"])}">Download the PDF</a></p>' if cv.get("pdf") else ""
+    pdf = f'<p style="margin-top:20px"><a class="cta alt" href="{root}assets/media/{esc(cv["pdf"])}">{esc(UI["download_pdf"])}</a></p>' if cv.get("pdf") else ""
     content = (f'<div class="wrap page-head"><h1>{esc(cv["title"])}</h1><p class="lead">{esc(cv["lead"])}</p></div>'
                f'<section class="wrap" style="padding-top:0">{secs}{pdf}</section>')
     write(OUT / "cv" / "index.html", page(tpl, site, root, f'{cv["title"]} · {site["name"]}', content, "cv",
