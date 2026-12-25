@@ -23,12 +23,6 @@
       ],
       "media": [
         {
-          "type": "youtube",
-          "src": "https://www.youtube.com/watch?v=lRsXn1QJIEk",
-          "caption": "crazy videoeoeooe",
-          "poster": ""
-        },
-        {
           "type": "placeholder",
           "caption": "Loop: the chicken glides"
         }
@@ -51,11 +45,6 @@
       ],
       "media": [
         {
-          "type": "image",
-          "src": "/assets/media/test_image.webp",
-          "caption": "test imagegeg"
-        },
-        {
           "type": "placeholder",
           "caption": "Loop: the phone controls the speaker"
         }
@@ -77,11 +66,6 @@
         "I recruited the multidisciplinary team (two developers, two artists) and managed the whole project."
       ],
       "media": [
-        {
-          "type": "loop",
-          "src": "/assets/media/enregistrement-de-l-ecran-2025-02-01-121513.mp4",
-          "caption": "test video courte"
-        },
         {
           "type": "placeholder",
           "caption": "Video: gameplay"
