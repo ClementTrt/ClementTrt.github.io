@@ -96,24 +96,25 @@ python -m http.server 8765 --bind 127.0.0.1 --directory docs
 
 ## 4. Publish a change
 
-GitHub Pages publishes the `docs` folder of the `main` branch.
+GitHub builds the pages itself and publishes them after each change on the `main` branch (`.github/workflows/publish.yml`). You do not have to run `build.py` first, but it shows mistakes earlier.
 
 ```
-python build.py
+git pull
 git add -A
 git commit -m "Describe the change"
 git push
 ```
 
-The site updates a minute or two after the push.
+The site updates a minute or two after the push. The **Actions** tab of the repository on GitHub shows how it went: if the build stops on an error, nothing is published and the site stays as it was.
 
 ## 5. Folders
 
 - `content/`: all the content, one file per part of the site.
 - `templates/base.html`: the page layout shared by every page.
 - `assets/`: CSS, JavaScript, fonts and media. Copied into `docs/` by the build.
-- `build.py`: builds the pages into `docs/`. It overwrites its own pages and never deletes anything: remove an old page or media file from `docs/` yourself.
-- `docs/`: the finished site, published by GitHub Pages. Do not edit it by hand: run `python build.py` instead.
+- `build.py`: builds the pages into `docs/`. It overwrites its own pages and never deletes anything: an old page may stay in your own `docs/`, but it is not published.
+- `docs/`: the finished site, made on your computer by `python build.py` to check it. It is not in the repository: GitHub makes its own.
+- `.github/workflows/publish.yml`: tells GitHub how to build and publish the site.
 
 Fonts: the site uses Space Grotesk and JetBrains Mono, served from `assets/fonts/` (`SpaceGrotesk.woff2`, `JetBrainsMono.woff2`). Their licences (OFL) are next to them and must stay there. If a font file is missing, the system fonts are used.
 
@@ -139,5 +140,5 @@ git remote add origin https://ClementTrt@github.com/ClementTrt/ClementTrt.github
 git push -u origin main
 ```
 
-5. On GitHub, in the repository, open **Settings > Pages**. Under **Build and deployment**, choose **Deploy from a branch**, then the branch `main` and the folder `/docs`, and save.
+5. On GitHub, in the repository, open **Settings > Pages**. Under **Build and deployment**, choose **GitHub Actions** as the source. If you change it after the first push, start the publication again from the **Actions** tab (**Publish the site**, then **Run workflow**).
 6. After a minute or two, the site is at https://clementtrt.github.io.

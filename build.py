@@ -1,7 +1,7 @@
 """Build the site: reads content/*.json and templates/base.html, writes the finished pages to docs/.
 
 Usage (from this folder):  python build.py
-Python 3.8 or later, nothing to install. docs/ is the folder GitHub Pages publishes.
+Python 3.8 or later, nothing to install. GitHub runs this script and publishes docs/ after each change.
 The script overwrites the pages it makes; it never deletes anything. A page or media file
 you remove from the content stays in docs/ until you delete it yourself (the script lists them).
 Mistakes in the content: an error stops the script before anything is written; a warning does not.
@@ -108,16 +108,16 @@ def check(data):
     if not data["site"].get("contact", {}).get("email") and not data["site"].get("contact", {}).get("linkedin"):
         warnings.append("site, contact: no email and no LinkedIn, so the contact button leads nowhere.")
 
-    # Files that are still in docs/ although nothing makes them any more
+    # Files still in docs/ on this computer although nothing makes them any more (GitHub starts from an empty docs/)
     if (OUT / "projects").is_dir():
         for d in sorted((OUT / "projects").iterdir()):
             if d.is_dir() and d.name not in slugs:
-                warnings.append(f"docs/projects/{d.name}: this page is no longer in the content but is still published. Delete the folder yourself if you no longer want it.")
+                warnings.append(f"docs/projects/{d.name}: this page is no longer in the content. The old copy stays in docs/ on this computer only, until you delete it.")
     if (OUT / "assets").is_dir():
         for f in sorted((OUT / "assets").rglob("*")):
             rel = f.relative_to(OUT / "assets")
             if f.is_file() and not (ASSETS / rel).exists():
-                warnings.append(f"docs/assets/{rel.as_posix()}: this file is no longer in assets/ but is still published. Delete it yourself if you no longer want it.")
+                warnings.append(f"docs/assets/{rel.as_posix()}: this file is no longer in assets/. The old copy stays in docs/ on this computer only, until you delete it.")
     return errors, warnings, placeholders
 
 
