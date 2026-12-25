@@ -68,7 +68,7 @@ All the text, projects and links are in the `content/` folder, one file per part
 4. Refer to them in a project's `media` list, in `projects.json`:
    - an image: `{"type": "image", "src": "my-image.jpg", "caption": "What it shows"}`
    - a short loop (MP4, a few MB): `{"type": "loop", "src": "my-loop.mp4", "caption": "What it shows"}`
-   - a YouTube video: `{"type": "youtube", "src": "LINK", "caption": "What it shows"}`, where `LINK` is the link of the video. If it is the first media of a project, add `"poster": "my-image.jpg"`: the project card shows that image, and the video plays on the project page
+   - a YouTube video: `{"type": "youtube", "src": "LINK", "caption": "What it shows"}`, where `LINK` is the link of the video. If it is the first media of a project, the project card shows the thumbnail of the video; to show another image, add `"poster": "my-image.jpg"`
 5. Search engines and shared links use a short description of each page: `site.description` for the home page, `lead` for the projects list, `summary` for a project, `description` for the CV and About pages. If the address of the site changes, update `site.url`.
 6. Rebuild the pages:
 

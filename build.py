@@ -7,10 +7,12 @@ you remove from the content stays in docs/ until you delete it yourself (the scr
 Mistakes in the content: an error stops the script before anything is written; a warning does not.
 """
 import html
+import http.client
 import json
 import re
 import shutil
 import sys
+import urllib.request
 from pathlib import Path
 
 # ===== SETTINGS =====
@@ -22,6 +24,8 @@ OUT = HERE / "docs"
 EDITOR = HERE / "admin"   # the online editor, copied as it is
 WIRE_COLORS = ["violet", "blue", "amber"]   # coloured wires between the graph's nodes (names of colours in site.css)
 YOUTUBE_HOST = "https://www.youtube-nocookie.com/embed/"  # privacy-enhanced YouTube player
+YOUTUBE_THUMBS = ["https://i.ytimg.com/vi/{id}/maxresdefault.jpg", "https://i.ytimg.com/vi/{id}/hqdefault.jpg"]   # tried in this order
+THUMB_PREFIX = "youtube-"   # the thumbnails saved in docs/assets/media/ start with this
 NODE_KINDS = ["event", "func", "tool", "return"]   # kinds of nodes (their colours are in site.css)
 MEDIA_PATH = "/assets/media/"   # the online editor writes this before a media file's name
 MAX_MEDIA_MB = 10   # a heavier image or loop gives a warning
@@ -79,8 +83,6 @@ def check(data):
         slugs.append(slug)
         for j, m in enumerate(p.get("media", []), 1):
             check_media(m, f"{where}, media {j}", warnings, placeholders)
-            if j == 1 and m.get("type") == "youtube" and not m.get("poster"):
-                warnings.append(f'{where}, media 1: a YouTube video needs a "poster" image, shown on the project card.')
 
     for slug in data["home"].get("featured", []):
         if slug not in slugs:
@@ -117,7 +119,7 @@ def check(data):
     if (OUT / "assets").is_dir():
         for f in sorted((OUT / "assets").rglob("*")):
             rel = f.relative_to(OUT / "assets")
-            if f.is_file() and not (ASSETS / rel).exists():
+            if f.is_file() and not (ASSETS / rel).exists() and not f.name.startswith(THUMB_PREFIX):
                 warnings.append(f"docs/assets/{rel.as_posix()}: this file is no longer in assets/. The old copy stays in docs/ on this computer only, until you delete it.")
     return errors, warnings, placeholders
 
@@ -206,12 +208,38 @@ def media_html(item, root, extra_class=""):
 
 def still(item):
     """The media as shown inside a link (project card, graph node): never a player, which would catch the click.
-    A YouTube video shows its "poster" image, or a placeholder if it has none."""
+    A YouTube video shows its "poster" image, or a placeholder if it has none (see add_thumbnails)."""
     if item.get("type") != "youtube":
         return item
     if item.get("poster"):
         return {"type": "image", "src": item["poster"], "caption": item.get("caption", "")}
     return {"type": "placeholder", "caption": item.get("caption", "")}
+
+
+def add_thumbnails(projects, warnings):
+    """Give a "poster" to each YouTube video that comes first in a project and has none: the video's own thumbnail.
+    It is saved with the site, so visitors do not contact YouTube on the cards. No connection: a warning, never an error."""
+    for p in projects:
+        first = p["media"][0] if p.get("media") else {}
+        video = str(first.get("src", ""))
+        if first.get("type") != "youtube" or first.get("poster") or not re.fullmatch(r"[A-Za-z0-9_-]{11}", video):
+            continue
+        name = f"{THUMB_PREFIX}{video}.jpg"
+        target = OUT / "assets" / "media" / name
+        for url in ([] if target.exists() else YOUTUBE_THUMBS):
+            try:
+                with urllib.request.urlopen(url.format(id=video), timeout=10) as answer:
+                    image = answer.read(3_000_000)
+            except (OSError, ValueError, http.client.HTTPException):
+                continue
+            if image.startswith(b"\xff\xd8"):   # really a JPEG image
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(image)
+                break
+        if target.exists():
+            first["poster"] = name
+        else:
+            warnings.append(f'project "{p["title"]}": the thumbnail of its YouTube video could not be fetched, so its card shows a placeholder.')
 
 
 def chips(tags):
@@ -302,6 +330,7 @@ def main():
     site, home, projects = data["site"], data["home"], data["projects"]
     by_slug = {p["slug"]: p for p in projects}
     print("Building into", OUT)
+    add_thumbnails(projects, warnings)
 
     # Home
     root = ""

@@ -115,7 +115,7 @@ collections:
                     widget: object
                     fields:
                       - {name: src, label: Lien de la vidéo, widget: string, hint: Copiez le lien de la vidéo sur YouTube et collez-le ici.}
-                      - {name: poster, label: Image de la carte du projet, widget: image, choose_url: false, required: false, hint: Utile seulement si cette vidéo est la première du projet.}
+                      - {name: poster, label: Image de la carte du projet, widget: image, choose_url: false, required: false, hint: "Facultatif : sans image, la carte montre la miniature de la vidéo."}
                       - {name: caption, label: Légende, widget: string}
                   - name: placeholder
                     label: Emplacement en attente
