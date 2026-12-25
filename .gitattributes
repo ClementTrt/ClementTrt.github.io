@@ -6,3 +6,5 @@
 *.png binary
 *.webp binary
 *.pdf binary
+# The editor: kept exactly as published
+admin/cms/** -text

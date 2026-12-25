@@ -19,6 +19,7 @@ CONTENT = HERE / "content"   # one file per part of the site
 TEMPLATE = HERE / "templates" / "base.html"
 ASSETS = HERE / "assets"
 OUT = HERE / "docs"
+EDITOR = HERE / "admin"   # the online editor, copied as it is
 WIRE_COLORS = ["violet", "blue", "amber"]   # coloured wires between the graph's nodes (names of colours in site.css)
 YOUTUBE_HOST = "https://www.youtube-nocookie.com/embed/"  # privacy-enhanced YouTube player
 NODE_KINDS = ["event", "func", "tool", "return"]   # kinds of nodes (their colours are in site.css)
@@ -366,6 +367,8 @@ def main():
 
     # Assets (copied over, never deleted) and the file that tells GitHub Pages not to run Jekyll
     shutil.copytree(ASSETS, OUT / "assets", dirs_exist_ok=True)
+    if EDITOR.is_dir():
+        shutil.copytree(EDITOR, OUT / "admin", dirs_exist_ok=True)
     write(OUT / ".nojekyll", "")
     print("Done.")
     if placeholders:

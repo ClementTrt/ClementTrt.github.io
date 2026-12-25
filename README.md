@@ -12,6 +12,7 @@ It is a static site: plain HTML, CSS and JavaScript, built by a small Python scr
 4. Publish a change
 5. Folders
 6. How the site was first put online
+7. The online editor
 
 ## 1. On another computer
 
@@ -49,6 +50,8 @@ git pull
 ```
 
 ## 2. Change the site
+
+The simplest way is the online editor, at https://clementtrt.github.io/admin/ (see part 7): no file to open, and saving publishes the change. What follows is for changes made directly in the files.
 
 All the text, projects and links are in the `content/` folder, one file per part of the site:
 
@@ -114,6 +117,7 @@ The site updates a minute or two after the push. The **Actions** tab of the repo
 - `assets/`: CSS, JavaScript, fonts and media. Copied into `docs/` by the build.
 - `build.py`: builds the pages into `docs/`. It overwrites its own pages and never deletes anything: an old page may stay in your own `docs/`, but it is not published.
 - `docs/`: the finished site, made on your computer by `python build.py` to check it. It is not in the repository: GitHub makes its own.
+- `admin/`: the online editor. `config.yml` lists its fields; `cms/` is the editor itself, kept as published.
 - `.github/workflows/publish.yml`: tells GitHub how to build and publish the site.
 
 Fonts: the site uses Space Grotesk and JetBrains Mono, served from `assets/fonts/` (`SpaceGrotesk.woff2`, `JetBrainsMono.woff2`). Their licences (OFL) are next to them and must stay there. If a font file is missing, the system fonts are used.
@@ -142,3 +146,15 @@ git push -u origin main
 
 5. On GitHub, in the repository, open **Settings > Pages**. Under **Build and deployment**, choose **GitHub Actions** as the source. If you change it after the first push, start the publication again from the **Actions** tab (**Publish the site**, then **Run workflow**).
 6. After a minute or two, the site is at https://clementtrt.github.io.
+
+## 7. The online editor
+
+The editor is [Sveltia CMS](https://github.com/sveltia/sveltia-cms) 5.15.1 (MIT licence, in `admin/cms/LICENSE.txt`). It changes the files in `content/` and `assets/media/` through your GitHub account.
+
+- **Saving publishes**: each save is a commit on `main`, and the site updates a minute or two later.
+- **After a change online**, run `git pull` on your computer before you change anything there.
+- **To undo a change**: on GitHub, open **Commits**, choose the change, and use the **git revert** command on your computer, or change the text back in the editor.
+- **The access token** is a key to the repository. Never write it in a file or send it to anyone. Use a fine-grained token limited to this repository, with **Contents: Read and write** and an end date. The browser keeps it: sign out of the editor on a computer that is not yours.
+- **Add a field**: add it to `build.py`, to the file in `content/`, and to `admin/config.yml` with the same name.
+
+To update the editor: check its [security advisories](https://github.com/sveltia/sveltia-cms/security/advisories), download the `@sveltia/cms` package of the chosen version from npm, then replace `sveltia-cms.js`, `sveltia-cms-sw.js` and `chunks/` in `admin/cms/` with those of its `dist/` folder. Try it on your computer before you send it.

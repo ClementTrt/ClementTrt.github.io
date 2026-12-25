@@ -1,0 +1,250 @@
+# The online editor (Sveltia CMS): which files it changes, and the name of each field.
+# "name" must be the same as in content/*.json. "label" and "hint" are only what the editor shows.
+backend:
+  name: github
+  repo: ClementTrt/ClementTrt.github.io
+  branch: main
+  auth_methods: [token]
+site_url: https://clementtrt.github.io
+logo: {src: /assets/logo.svg}
+media_folder: /assets/media
+public_folder: /assets/media
+slug: {encoding: ascii, clean_accents: true}
+media_libraries:
+  default:
+    config:
+      max_file_size: 10000000   # 10 MB, as MAX_MEDIA_MB in build.py
+      slugify_filename: true
+      transformations:
+        raster_image: {format: webp, quality: 85, width: 2048}
+
+collections:
+  - name: contenu
+    label: Contenu du site
+    files:
+
+      - name: accueil
+        label: Accueil
+        file: content/home.json
+        fields:
+          - name: home
+            label: Page d'accueil
+            widget: object
+            fields:
+              - {name: tag, label: Étiquette de disponibilité, widget: string}
+              - {name: title_before, label: Titre (début), widget: string, required: false}
+              - {name: title_highlight, label: Titre (partie colorée), widget: string}
+              - {name: title_after, label: Titre (fin), widget: string, required: false}
+              - {name: lead, label: Phrase d'introduction, widget: text}
+              - {name: cta_main, label: Bouton principal, widget: string}
+              - {name: cta_alt, label: Second bouton, widget: string}
+              - {name: services_title, label: Titre des services, widget: string}
+              - name: services
+                label: Services
+                label_singular: un service
+                widget: list
+                collapsed: true
+                summary: "{{title}}"
+                fields:
+                  - {name: title, label: Titre, widget: string}
+                  - {name: text, label: Texte, widget: text}
+              - {name: featured_title, label: Titre des projets mis en avant, widget: string}
+              - name: featured
+                label: Projets mis en avant
+                widget: relation
+                collection: contenu
+                file: projets
+                value_field: "projects.*.slug"
+                display_fields: ["projects.*.title"]
+                search_fields: ["projects.*.title"]
+                multiple: true
+                required: false
+
+      - name: projets
+        label: Projets
+        file: content/projects.json
+        fields:
+          - name: projects_page
+            label: Haut de la page Projets
+            widget: object
+            collapsed: true
+            summary: "{{title}}"
+            fields:
+              - {name: title, label: Titre, widget: string}
+              - {name: lead, label: Introduction, widget: text}
+          - name: projects
+            label: Projets
+            label_singular: un projet
+            widget: list
+            collapsed: true
+            summary: "{{title}}"
+            hint: Un projet ajouté a sa propre page. Pour le montrer sur l'accueil, ajoutez-le ensuite dans « Accueil ».
+            fields:
+              - {name: title, label: Titre, widget: string}
+              - name: slug
+                label: Adresse de la page
+                widget: string
+                pattern: ["^[a-z0-9]+(-[a-z0-9]+)*$", "Seulement des minuscules sans accent, des chiffres et des tirets : mon-jeu"]
+                hint: "Exemple : mon-jeu. À ne plus changer une fois le projet en ligne, sinon les anciens liens ne marchent plus."
+              - {name: year, label: Année, widget: string}
+              - {name: summary, label: Résumé, widget: text}
+              - {name: tags, label: Étiquettes, label_singular: une étiquette, widget: list, required: false, field: {name: tag, label: Étiquette, widget: string}}
+              - {name: role, label: Rôle, widget: string}
+              - {name: body, label: Paragraphes, label_singular: un paragraphe, widget: list, required: false, field: {name: paragraph, label: Paragraphe, widget: text}}
+              - name: media
+                label: Images et vidéos
+                label_singular: une image ou une vidéo
+                widget: list
+                required: false
+                hint: La première sert aussi d'image sur la carte du projet.
+                types:
+                  - name: image
+                    label: Image
+                    widget: object
+                    fields:
+                      - {name: src, label: Image, widget: image, choose_url: false}
+                      - {name: caption, label: Légende, widget: string}
+                  - name: loop
+                    label: Courte vidéo
+                    widget: object
+                    fields:
+                      - {name: src, label: Vidéo, widget: file, accept: video/mp4, choose_url: false, hint: "Vidéo MP4 de 10 Mo au plus, jouée en boucle et sans son."}
+                      - {name: caption, label: Légende, widget: string}
+                  - name: youtube
+                    label: Vidéo YouTube
+                    widget: object
+                    fields:
+                      - {name: src, label: Lien de la vidéo, widget: string, hint: Copiez le lien de la vidéo sur YouTube et collez-le ici.}
+                      - {name: poster, label: Image de la carte du projet, widget: image, choose_url: false, required: false, hint: Utile seulement si cette vidéo est la première du projet.}
+                      - {name: caption, label: Légende, widget: string}
+                  - name: placeholder
+                    label: Emplacement en attente
+                    widget: object
+                    fields:
+                      - {name: caption, label: Note pour vous, widget: string, required: false, hint: Elle n'apparaît pas sur la page.}
+
+      - name: cv
+        label: CV
+        file: content/cv.json
+        fields:
+          - name: cv
+            label: CV
+            widget: object
+            fields:
+              - {name: title, label: Titre, widget: string}
+              - {name: description, label: Description pour Google, widget: text}
+              - {name: lead, label: Introduction, widget: text}
+              - name: sections
+                label: Rubriques
+                label_singular: une rubrique
+                widget: list
+                collapsed: true
+                summary: "{{title}}"
+                fields:
+                  - {name: title, label: Titre, widget: string}
+                  - name: items
+                    label: Lignes
+                    label_singular: une ligne
+                    widget: list
+                    collapsed: true
+                    summary: "{{when}}"
+                    fields:
+                      - {name: when, label: Période ou nom, widget: string}
+                      - {name: what, label: Texte, widget: text}
+              - {name: pdf, label: CV en PDF, widget: file, accept: application/pdf, required: false, choose_url: false, hint: "Visible par tous : sans adresse ni téléphone."}
+
+      - name: a-propos
+        label: À propos
+        file: content/about.json
+        fields:
+          - name: about
+            label: Page À propos
+            widget: object
+            fields:
+              - {name: title, label: Titre, widget: string}
+              - {name: description, label: Description pour Google, widget: text}
+              - {name: body, label: Paragraphes, label_singular: un paragraphe, widget: list, field: {name: paragraph, label: Paragraphe, widget: text}}
+
+      - name: graphes
+        label: Graphes
+        file: content/graphs.json
+        fields:
+          - name: graphs
+            label: Graphes
+            widget: object
+            fields:
+              - name: projects
+                label: Graphe de l'accueil (projets)
+                widget: object
+                fields:
+                  - &noeuds
+                    name: nodes
+                    label: Nœuds
+                    widget: list
+                    collapsed: true
+                    summary: "{{title}}"
+                    allow_add: false
+                    allow_remove: false
+                    allow_duplicate: false
+                    allow_reorder: false
+                    fields:
+                      - {name: icon, label: Symbole, widget: string}
+                      - {name: title, label: Titre, widget: string}
+                      - {name: badge, label: Petit texte à droite du titre, widget: string}
+                      - {name: text, label: Texte, widget: text}
+                      - {name: out, label: Nom du fil vers le nœud suivant, widget: string, required: false}
+                      - &projet
+                        name: project
+                        label: Projet ouvert par ce nœud
+                        widget: relation
+                        collection: contenu
+                        file: projets
+                        value_field: "projects.*.slug"
+                        display_fields: ["projects.*.title"]
+                        search_fields: ["projects.*.title"]
+                        required: false
+              - name: path
+                label: Graphe de la page À propos (parcours)
+                widget: object
+                fields:
+                  - *noeuds
+
+      - name: contact
+        label: Nom et contact
+        file: content/site.json
+        fields:
+          - name: site
+            label: Nom et contact
+            widget: object
+            fields:
+              - {name: name, label: Nom, widget: string}
+              - {name: logo, label: Texte à côté du logo, widget: string}
+              - {name: role, label: Métier, widget: string}
+              - {name: description, label: Description pour Google, widget: text}
+              - name: contact
+                label: Contact (visible par tous)
+                widget: object
+                fields:
+                  - {name: email, label: E-mail, widget: string, required: false}
+                  - {name: linkedin, label: Lien LinkedIn, widget: string, required: false}
+
+      - name: interface
+        label: Menu et boutons
+        file: content/interface.json
+        fields:
+          - name: interface
+            label: Menu et boutons
+            widget: object
+            fields:
+              - {name: nav_home, label: "Menu : accueil", widget: string}
+              - {name: nav_projects, label: "Menu : projets", widget: string}
+              - {name: nav_cv, label: "Menu : CV", widget: string}
+              - {name: nav_about, label: "Menu : à propos", widget: string}
+              - {name: all_projects, label: Bouton « tous les projets », widget: string}
+              - {name: open_project, label: Lien « ouvrir le projet », widget: string}
+              - {name: download_pdf, label: Bouton du CV en PDF, widget: string}
+              - {name: year, label: Mot « année », widget: string}
+              - {name: role, label: Mot « rôle », widget: string}
+              - {name: no_media, label: Texte affiché quand une image manque, widget: string}
+              - {name: skip, label: Lien « aller au contenu » (clavier), widget: string}
+              - {name: menu, label: Nom du menu (lecteurs d'écran), widget: string}
