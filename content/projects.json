@@ -51,13 +51,13 @@
       ],
       "media": [
         {
-          "type": "placeholder",
-          "caption": "Loop: the phone controls the speaker"
-        },
-        {
           "type": "image",
           "src": "/assets/media/test_image.webp",
           "caption": "test imagegeg"
+        },
+        {
+          "type": "placeholder",
+          "caption": "Loop: the phone controls the speaker"
         }
       ]
     },
@@ -78,13 +78,13 @@
       ],
       "media": [
         {
-          "type": "placeholder",
-          "caption": "Video: gameplay"
-        },
-        {
           "type": "loop",
           "src": "/assets/media/enregistrement-de-l-ecran-2025-02-01-121513.mp4",
           "caption": "test video courte"
+        },
+        {
+          "type": "placeholder",
+          "caption": "Video: gameplay"
         }
       ]
     },
