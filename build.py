@@ -12,6 +12,7 @@ import json
 import re
 import shutil
 import sys
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -43,6 +44,11 @@ REQUIRED = {   # fields the pages cannot do without
     "interface": ["menu", "skip", "nav_home", "nav_projects", "nav_cv", "nav_about", "all_projects", "open_project",
                   "year", "role", "download_pdf", "no_media"],
 }
+LISTS = {"services": dict, "featured": str, "nodes": dict, "projects": dict, "tags": str, "body": str, "media": dict,
+         "sections": dict, "items": dict}   # these fields must be lists, and of what
+VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
+USED_MEDIA = set()   # the files of assets/media/ that a page shows, filled by media_url(): only these are published
+PAGES = []   # the finished pages, kept in memory until every one of them is ready
 UI = {}   # the words of the menu and buttons (content/interface.json), filled by main()
 
 
@@ -60,6 +66,9 @@ def check(data):
             errors.append(f'the part "{part}" is missing.')
     if errors:
         return errors, warnings, placeholders
+    check_shape(data, "content", errors)
+    if errors:
+        return errors, warnings, placeholders
     for part, fields in REQUIRED.items():
         need(data[part], fields, part)
     for i, s in enumerate(data["home"].get("services", []), 1):
@@ -69,6 +78,7 @@ def check(data):
         for j, item in enumerate(s.get("items", []), 1):
             need(item, ["when", "what"], f"cv, section {i}, line {j}")
 
+    fix_contact(data["site"].get("contact", {}), warnings)
     slugs = []
     for i, p in enumerate(data["projects"], 1):
         where = f'project {i} ("{p.get("title", "no title")}")'
@@ -78,8 +88,12 @@ def check(data):
             continue
         if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", str(slug)):
             errors.append(f'{where}: the slug "{slug}" may only have small letters, digits and single hyphens (my-game).')
-        if slug in slugs:
-            errors.append(f'{where}: the slug "{slug}" is already used by another project.')
+        if slug in slugs:   # a copied project: give it its own address rather than block the whole site
+            n = 2
+            while f"{slug}-{n}" in slugs or any(q.get("slug") == f"{slug}-{n}" for q in data["projects"]):
+                n += 1
+            warnings.append(f'{where}: the slug "{slug}" is already used by another project, so this one becomes "{slug}-{n}".')
+            p["slug"] = slug = f"{slug}-{n}"
         slugs.append(slug)
         for j, m in enumerate(p.get("media", []), 1):
             check_media(m, f"{where}, media {j}", warnings, placeholders)
@@ -124,6 +138,38 @@ def check(data):
     return errors, warnings, placeholders
 
 
+def check_shape(value, where, errors):
+    """Every part must be a group of fields, and every list a list: anything else would stop the script halfway."""
+    for key, v in value.items():
+        if key.startswith("_"):
+            continue
+        spot = f"{where}, {key}"
+        if where == "content" and key == "projects" or where != "content" and key in LISTS and not (key == "projects" and isinstance(v, dict)):
+            if not isinstance(v, list):
+                errors.append(f"{spot}: this must be a list.")
+                continue
+            for i, item in enumerate(v, 1):
+                if not isinstance(item, LISTS[key]):
+                    errors.append(f"{spot}, item {i}: this must be {'a text' if LISTS[key] is str else 'a group of fields'}.")
+                elif isinstance(item, dict):
+                    check_shape(item, f"{spot}, item {i}", errors)
+        elif isinstance(v, dict):
+            check_shape(v, spot, errors)
+        elif where in ("content", "content, graphs") or key == "contact" or isinstance(v, list):
+            errors.append(f"{spot}: this must be {'a text' if isinstance(v, list) else 'a group of fields'}.")
+
+
+def fix_contact(contact, warnings):
+    """A link typed without https:// is completed; anything that is not a web address is left out."""
+    link = contact.get("linkedin", "").strip()
+    if link and not re.match(r"https?://", link):
+        if re.match(r"([a-z0-9-]+\.)+[a-z]{2,}/", link):
+            contact["linkedin"] = "https://" + link
+        else:
+            warnings.append(f'site, contact: "{link}" is not a web address (https://...), so the LinkedIn link is not shown.')
+            contact["linkedin"] = ""
+
+
 def has_file(name):
     """True if assets/media/ has this file, with the same capitals (GitHub Pages tells them apart, Windows does not)."""
     folder = (ASSETS / "media" / name).parent
@@ -139,8 +185,8 @@ def check_media(m, where, warnings, placeholders):
     elif not src:
         warnings.append(f'{where}: "src" is empty, so a placeholder is shown.')
     elif kind == "youtube":
-        if not re.fullmatch(r"[A-Za-z0-9_-]{11}", src):
-            warnings.append(f'{where}: "{src}" does not look like a YouTube video id (the 11 characters after v= in the link).')
+        if not VIDEO_ID.fullmatch(src):
+            warnings.append(f'{where}: "{src}" is not the link of a YouTube video, so a placeholder is shown.')
     elif not has_file(src):
         warnings.append(f"{where}: the file assets/media/{src} does not exist (check the spelling and the capitals).")
     else:
@@ -162,6 +208,8 @@ def load():
         except json.JSONDecodeError as e:
             sys.exit(f"ERROR in content/{f.name}, line {e.lineno}, column {e.colno}: {e.msg}.\n"
                      "Often a comma or a quote is missing or left over, on this line or the one before.\nNothing was written.")
+        if not isinstance(parts, dict):
+            sys.exit(f"ERROR in content/{f.name}: the file must start with {{ and end with }}.\nNothing was written.")
         for part, value in parts.items():
             if part in data:
                 sys.exit(f'ERROR: the part "{part}" is both in content/{origin[part]} and in content/{f.name}.\nNothing was written.')
@@ -170,11 +218,14 @@ def load():
 
 
 def clean(value):
-    """Accept what the online editor writes: /assets/media/name.jpg for a file, a whole link for a YouTube video."""
+    """Accept what the online editor writes: /assets/media/name.jpg for a file, a whole link for a YouTube video.
+    An empty value (null) counts as a missing field, and a number as a text."""
     if isinstance(value, list):
-        return [clean(v) for v in value]
+        return [clean(v) for v in value if v is not None]
+    if isinstance(value, (int, float)):
+        return str(value)
     if isinstance(value, dict):
-        value = {k: clean(v) for k, v in value.items()}
+        value = {k: clean(v) for k, v in value.items() if v is not None}
         if value.get("type") == "youtube":
             found = re.search(r"(?:youtu\.be/|[?&]v=|/(?:shorts|embed|live)/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])", str(value.get("src", "")))
             if found:
@@ -189,17 +240,23 @@ def esc(text):
     return html.escape(str(text), quote=True)
 
 
+def media_url(name, root):
+    """The address of a file of assets/media/ in a page. The file is then published with the site."""
+    USED_MEDIA.add(name)
+    return f"{root}assets/media/{esc(urllib.parse.quote(name))}"
+
+
 def media_html(item, root, extra_class=""):
     kind = item.get("type", "placeholder")
     cap = esc(item.get("caption", ""))
     src = item.get("src", "")
     cls = ("media " + extra_class).strip()
     if kind == "image" and src:
-        return f'<div class="{cls}"><img src="{root}assets/media/{esc(src)}" alt="{cap}" loading="lazy"></div>'
+        return f'<div class="{cls}"><img src="{media_url(src, root)}" alt="{cap}" loading="lazy"></div>'
     if kind == "loop" and src:
-        return (f'<div class="{cls}"><video src="{root}assets/media/{esc(src)}" autoplay muted loop playsinline '
+        return (f'<div class="{cls}"><video src="{media_url(src, root)}" autoplay muted loop playsinline '
                 f'preload="metadata" aria-label="{cap}"></video></div>')
-    if kind == "youtube" and src:
+    if kind == "youtube" and VIDEO_ID.fullmatch(src):
         return (f'<div class="{cls}"><iframe src="{YOUTUBE_HOST}{esc(src)}" title="{cap}" loading="lazy" '
                 f'allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" '
                 f'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>')
@@ -222,7 +279,7 @@ def add_thumbnails(projects, warnings):
     for p in projects:
         first = p["media"][0] if p.get("media") else {}
         video = str(first.get("src", ""))
-        if first.get("type") != "youtube" or first.get("poster") or not re.fullmatch(r"[A-Za-z0-9_-]{11}", video):
+        if first.get("type") != "youtube" or first.get("poster") or not VIDEO_ID.fullmatch(video):
             continue
         name = f"{THUMB_PREFIX}{video}.jpg"
         target = OUT / "assets" / "media" / name
@@ -279,9 +336,9 @@ def graph_html(graph, projects, root):
         if project and project.get("media"):
             m = still(project["media"][0])
             if m.get("type") == "image" and m.get("src"):
-                prev = f'<div class="prev"><img src="{root}assets/media/{esc(m["src"])}" alt=""></div>'
+                prev = f'<div class="prev"><img src="{media_url(m["src"], root)}" alt=""></div>'
             elif m.get("type") == "loop" and m.get("src"):
-                prev = f'<div class="prev"><video src="{root}assets/media/{esc(m["src"])}" autoplay muted loop playsinline></video></div>'
+                prev = f'<div class="prev"><video src="{media_url(m["src"], root)}" autoplay muted loop playsinline></video></div>'
         link = f'<a class="open" href="{href}" aria-label="{esc(UI["open_project"])}: {esc(project["title"])}">{esc(UI["open_project"])} →</a>' if project else ""
         parts.append(
             f'<div class="node pos{i} {esc(n["kind"])}"' + (f' data-href="{href}"' if href else "") + '>'
@@ -312,10 +369,32 @@ def page(tpl, site, root, title, content, current, body_class="", path="", descr
 
 
 def write(path, text):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(text)
-    print("  wrote", path.relative_to(HERE))
+    """Keep a finished page: publish() writes them all, once every page is ready."""
+    PAGES.append((path, text))
+
+
+def publish():
+    """Write the pages, then copy the assets (over the old ones, nothing is deleted) and the editor.
+    From assets/media/, only the files that a page shows are copied. Return the others."""
+    for path, text in PAGES:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        print("  wrote", path.relative_to(HERE))
+    media = ASSETS / "media"
+    shutil.copytree(ASSETS, OUT / "assets", dirs_exist_ok=True,
+                    ignore=lambda folder, names: ["media"] if Path(folder) == ASSETS else [])
+    unused = []
+    for f in sorted(media.rglob("*")) if media.is_dir() else []:
+        name = f.relative_to(media).as_posix()
+        if f.is_file() and name in USED_MEDIA:
+            (OUT / "assets" / "media" / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(f, OUT / "assets" / "media" / name)
+        elif f.is_file() and not f.name.startswith("."):
+            unused.append(name)
+    if EDITOR.is_dir():
+        shutil.copytree(EDITOR, OUT / "admin", dirs_exist_ok=True)
+    return unused
 
 
 def main():
@@ -380,7 +459,7 @@ def main():
     secs = "".join(f'<div class="cv-section"><h2>{esc(s["title"])}</h2>' +
                    "".join(f'<div class="cv-row"><span>{esc(i["when"])}</span><span>{esc(i["what"])}</span></div>' for i in s["items"]) +
                    "</div>" for s in cv["sections"])
-    pdf = f'<p style="margin-top:20px"><a class="cta alt" href="{root}assets/media/{esc(cv["pdf"])}">{esc(UI["download_pdf"])}</a></p>' if cv.get("pdf") else ""
+    pdf = f'<p style="margin-top:20px"><a class="cta alt" href="{media_url(cv["pdf"], root)}">{esc(UI["download_pdf"])}</a></p>' if cv.get("pdf") else ""
     content = (f'<div class="wrap page-head"><h1>{esc(cv["title"])}</h1><p class="lead">{esc(cv["lead"])}</p></div>'
                f'<section class="wrap" style="padding-top:0">{secs}{pdf}</section>')
     write(OUT / "cv" / "index.html", page(tpl, site, root, f'{cv["title"]} · {site["name"]}', content, "cv",
@@ -394,14 +473,13 @@ def main():
     write(OUT / "about" / "index.html", page(tpl, site, root, f'{ab["title"]} · {site["name"]}', content, "about",
                                             path="about/", description=ab.get("description", "")))
 
-    # Assets (copied over, never deleted) and the file that tells GitHub Pages not to run Jekyll
-    shutil.copytree(ASSETS, OUT / "assets", dirs_exist_ok=True)
-    if EDITOR.is_dir():
-        shutil.copytree(EDITOR, OUT / "admin", dirs_exist_ok=True)
-    write(OUT / ".nojekyll", "")
+    write(OUT / ".nojekyll", "")   # tells GitHub Pages not to run Jekyll
+    unused = publish()
     print("Done.")
     if placeholders:
         print(f"\nStill a placeholder ({len(placeholders)}):\n" + "\n".join("  - " + p for p in placeholders))
+    if unused:
+        print(f"\nIn assets/media/ but on no page, so not published ({len(unused)}):\n" + "\n".join("  - " + n for n in unused))
     if warnings:
         print(f"\nWARNING, to check before publishing ({len(warnings)}):\n" + "\n".join("  - " + w for w in warnings))
 

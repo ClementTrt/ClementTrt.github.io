@@ -78,14 +78,15 @@ collections:
             widget: list
             collapsed: true
             summary: "{{title}}"
-            hint: Un projet ajouté a sa propre page. Pour le montrer sur l'accueil, ajoutez-le ensuite dans « Accueil ».
+            allow_duplicate: false
+            hint: "Un projet ajouté a sa propre page. Pour le montrer sur l'accueil, ajoutez-le ensuite dans « Accueil ». Avant de supprimer un projet, retirez-le d'abord de « Accueil ». Supprimé par erreur ? Cliquez sur « Restaurer » avant d'enregistrer."
             fields:
               - {name: title, label: Titre, widget: string}
               - name: slug
                 label: Adresse de la page
                 widget: string
                 pattern: ["^[a-z0-9]+(-[a-z0-9]+)*$", "Seulement des minuscules sans accent, des chiffres et des tirets : mon-jeu"]
-                hint: "Exemple : mon-jeu. À ne plus changer une fois le projet en ligne, sinon les anciens liens ne marchent plus."
+                hint: "Exemple : mon-jeu. Une adresse différente pour chaque projet. À ne plus changer une fois le projet en ligne, sinon les anciens liens ne marchent plus."
               - {name: year, label: Année, widget: string}
               - {name: summary, label: Résumé, widget: text}
               - {name: tags, label: Étiquettes, label_singular: une étiquette, widget: list, required: false, field: {name: tag, label: Étiquette, widget: string}}
@@ -114,7 +115,7 @@ collections:
                     label: Vidéo YouTube
                     widget: object
                     fields:
-                      - {name: src, label: Lien de la vidéo, widget: string, hint: Copiez le lien de la vidéo sur YouTube et collez-le ici.}
+                      - {name: src, label: Lien de la vidéo, widget: string, pattern: ['(youtu\.be/|[?&]v=|/(shorts|embed|live)/)[A-Za-z0-9_-]{11}|^[A-Za-z0-9_-]{11}$', "Ce n'est pas le lien d'une vidéo YouTube. Ouvrez la vidéo, cliquez sur « Partager », puis copiez le lien."], hint: Copiez le lien de la vidéo sur YouTube et collez-le ici.}
                       - {name: poster, label: Image de la carte du projet, widget: image, choose_url: false, required: false, hint: "Facultatif : sans image, la carte montre la miniature de la vidéo."}
                       - {name: caption, label: Légende, widget: string}
                   - name: placeholder
@@ -226,7 +227,7 @@ collections:
                 widget: object
                 fields:
                   - {name: email, label: E-mail, widget: string, required: false}
-                  - {name: linkedin, label: Lien LinkedIn, widget: string, required: false}
+                  - {name: linkedin, label: Lien LinkedIn, widget: string, required: false, pattern: ['^https://', "Le lien doit commencer par https:// : copiez-le depuis la barre d'adresse du navigateur."]}
 
       - name: interface
         label: Menu et boutons
