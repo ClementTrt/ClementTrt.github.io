@@ -5,8 +5,8 @@
   },
   "projects": [
     {
-      "slug": "co-op-prototype",
       "title": "Co-op animal prototype",
+      "slug": "co-op-prototype",
       "year": "2026",
       "summary": "Three animals, three abilities, one online co-op game. A prototype in development.",
       "tags": [
@@ -25,12 +25,18 @@
         {
           "type": "placeholder",
           "caption": "Loop: the chicken glides"
+        },
+        {
+          "type": "youtube",
+          "src": "https://www.youtube.com/watch?v=lRsXn1QJIEk",
+          "caption": "test vidéo youtube",
+          "poster": ""
         }
       ]
     },
     {
-      "slug": "connected-speaker",
       "title": "Connected Speaker",
+      "slug": "connected-speaker",
       "year": "2026",
       "summary": "An in-game speaker that players control from their phone after scanning a QR code.",
       "tags": [
@@ -51,8 +57,8 @@
       ]
     },
     {
-      "slug": "the-armonizer",
       "title": "The ArmOnizer",
+      "slug": "the-armonizer",
       "year": "2025",
       "summary": "An adventure game demo on a custom low-level DirectX 12 engine, with a team I put together.",
       "tags": [
@@ -73,8 +79,8 @@
       ]
     },
     {
-      "slug": "directx12-engine",
       "title": "DirectX 12 engine",
+      "slug": "directx12-engine",
       "year": "2025",
       "summary": "A 3D game engine with an ECS architecture.",
       "tags": [
@@ -94,8 +100,8 @@
       ]
     },
     {
-      "slug": "multiplayer-server",
       "title": "Multiplayer server",
+      "slug": "multiplayer-server",
       "year": "2025",
       "summary": "A simple networked multiplayer game.",
       "tags": [
@@ -115,8 +121,8 @@
       ]
     },
     {
-      "slug": "multithreading",
       "title": "Multithreading",
+      "slug": "multithreading",
       "year": "2025",
       "summary": "A program optimised with multithreading, without std::thread.",
       "tags": [
