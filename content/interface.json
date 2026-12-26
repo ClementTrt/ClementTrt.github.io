@@ -18,6 +18,9 @@
     "next": "Next",
     "close": "Close",
     "context": "Context",
-    "training_project": "Student project"
+    "training_project": "Student project",
+    "not_found_title": "Page not found",
+    "not_found_text": "This address does not exist, or the page has moved.",
+    "home": "Back to the home page"
   }
 }

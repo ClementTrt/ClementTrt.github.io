@@ -1,9 +1,49 @@
 {
   "cv": {
     "title": "CV",
-    "description": "CV of Clément T., gameplay developer with Unreal Engine and C++: education, experience, skills and languages.",
+    "description": "CV of Clément T., gameplay developer with Unreal Engine and C++: projects, education, experience, skills and languages.",
     "lead": "Engineer turned gameplay developer, working with Unreal Engine and C++.",
     "sections": [
+      {
+        "title": "Projects",
+        "items": [
+          {
+            "when": "2026",
+            "what": "Unreal Engine plugin to control in-game speakers from a phone, created for the needs of a company, Earniverse. Fab release planned for early 2027",
+            "project": "connected-speaker"
+          },
+          {
+            "when": "2026",
+            "what": "online co-op game in development, with three animals and three abilities (Unreal Engine, Blueprints)",
+            "project": "co-op-prototype"
+          },
+          {
+            "when": "2025",
+            "what": "multithreaded C++ simulation with our own thread class and scheduler (student project)",
+            "project": "multithreading"
+          },
+          {
+            "when": "2025",
+            "what": "adventure game demo on a DirectX 12 engine, as lead of a team of five (student project)",
+            "project": "the-armonizer"
+          },
+          {
+            "when": "2025",
+            "what": "slime game on our own DirectX 12 engine, made in three weeks by a team of three (student project)",
+            "project": "oozydventure"
+          },
+          {
+            "when": "2025",
+            "what": "3D game engine with an ECS architecture (student project)",
+            "project": "directx12-engine"
+          },
+          {
+            "when": "2025",
+            "what": "small multiplayer game with a client-server architecture over UDP (student project)",
+            "project": "multiplayer-server"
+          }
+        ]
+      },
       {
         "title": "Education",
         "items": [

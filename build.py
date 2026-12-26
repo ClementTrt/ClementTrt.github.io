@@ -43,7 +43,7 @@ REQUIRED = {   # fields the pages cannot do without
     "about": ["title", "body"],
     "interface": ["menu", "skip", "nav_home", "nav_projects", "nav_cv", "nav_about", "all_projects", "open_project",
                   "year", "role", "download_pdf", "no_media", "show", "enlarge", "previous", "next", "close",
-                  "context", "training_project"],
+                  "context", "training_project", "not_found_title", "not_found_text", "home"],
 }
 LISTS = {"services": dict, "featured": str, "nodes": dict, "projects": dict, "tags": str, "body": str, "media": dict,
          "sections": dict, "items": dict}   # these fields must be lists, and of what
@@ -122,6 +122,10 @@ def check(data):
         name = data[part].get("graph")
         if name and (name.startswith("_") or name not in data["graphs"]):
             warnings.append(f'{part}: there is no graph called "{name}", so none is shown.')
+    for i, s in enumerate(data["cv"].get("sections", []), 1):
+        for j, item in enumerate(s.get("items", []), 1):
+            if item.get("project") and item["project"] not in slugs:
+                warnings.append(f'cv, section {i}, line {j}: no project has the slug "{item["project"]}", so the line has no link.')
     pdf = data["cv"].get("pdf")
     if pdf and not has_file(pdf):
         warnings.append(f'cv: the file assets/media/{pdf} does not exist.')
@@ -509,8 +513,14 @@ def main():
     # CV
     root = "../"
     cv = data["cv"]
+
+    def cv_text(item):   # a line about a project starts with its title, which opens its page
+        p = by_slug.get(item.get("project"))
+        link = f'<a href="{root}projects/{esc(p["slug"])}/index.html">{esc(p["title"])}</a>: ' if p else ""
+        return link + esc(item["what"])
+
     secs = "".join(f'<div class="cv-section"><h2>{esc(s["title"])}</h2>' +
-                   "".join(f'<div class="cv-row"><span>{esc(i["when"])}</span><span>{esc(i["what"])}</span></div>' for i in s["items"]) +
+                   "".join(f'<div class="cv-row"><span>{esc(i["when"])}</span><span>{cv_text(i)}</span></div>' for i in s["items"]) +
                    "</div>" for s in cv["sections"])
     pdf = f'<p style="margin-top:20px"><a class="cta alt" href="{media_url(cv["pdf"], root)}">{esc(UI["download_pdf"])}</a></p>' if cv.get("pdf") else ""
     content = (f'<div class="wrap page-head"><h1>{esc(cv["title"])}</h1><p class="lead">{esc(cv["lead"])}</p></div>'
@@ -525,6 +535,14 @@ def main():
                f'{graph_html(data["graphs"].get(ab.get("graph")), projects, root)}</section>')
     write(OUT / "about" / "index.html", page(tpl, site, root, f'{ab["title"]} · {site["name"]}', content, "about",
                                             path="about/", description=ab.get("description", "")))
+
+    # Page shown by GitHub Pages for an address that does not exist, at any depth: its links start from the site's own address
+    root = urllib.parse.urlsplit(site["url"]).path.rstrip("/") + "/"
+    content = (f'<div class="wrap page-head"><h1>{esc(UI["not_found_title"])}</h1><p class="lead">{esc(UI["not_found_text"])}</p>'
+               f'<div class="ctas"><a class="cta main" href="{root}projects/index.html">{esc(UI["all_projects"])}</a>'
+               f'<a class="cta alt" href="{root}index.html">{esc(UI["home"])}</a></div></div>')
+    lost = page(tpl, site, root, f'{UI["not_found_title"]} · {site["name"]}', content, "")
+    write(OUT / "404.html", re.sub(r'<link rel="canonical"[^>]*>', '<meta name="robots" content="noindex">', lost))
 
     write(OUT / ".nojekyll", "")   # tells GitHub Pages not to run Jekyll
     unused = publish()

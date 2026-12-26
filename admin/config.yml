@@ -157,6 +157,16 @@ collections:
                     fields:
                       - {name: when, label: Période ou nom, widget: string}
                       - {name: what, label: Texte, widget: text}
+                      - name: project
+                        label: Projet lié (facultatif)
+                        widget: relation
+                        collection: contenu
+                        file: projets
+                        value_field: "projects.*.slug"
+                        display_fields: ["projects.*.title"]
+                        search_fields: ["projects.*.title"]
+                        required: false
+                        hint: "Le titre du projet s'ajoute alors au début de la ligne, avec un lien vers sa page."
               - {name: pdf, label: CV en PDF, widget: file, accept: application/pdf, required: false, choose_url: false, hint: "Visible par tous : sans adresse ni téléphone."}
 
       - name: a-propos
@@ -259,5 +269,8 @@ collections:
               - {name: close, label: "Image agrandie : fermer", widget: string}
               - {name: context, label: Mot « contexte », widget: string}
               - {name: training_project, label: Mention « projet de formation », widget: string}
+              - {name: not_found_title, label: "Page d'erreur : titre", widget: string}
+              - {name: not_found_text, label: "Page d'erreur : texte", widget: text}
+              - {name: home, label: "Page d'erreur : bouton vers l'accueil", widget: string}
               - {name: skip, label: Lien « aller au contenu » (clavier), widget: string}
               - {name: menu, label: Nom du menu (lecteurs d'écran), widget: string}
