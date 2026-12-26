@@ -20,10 +20,10 @@
       "role": "Solo",
       "training": false,
       "body": [
-        "A cooperative game prototype where each player controls an animal with its own ability: a chicken that glides, a bear that pushes heavy objects, a monkey that climbs.",
-        "I started it for the part of game development I enjoy most: game logic that players experience directly.",
-        "Built for online play from the start: server-driven logic and replication.",
-        "Still in development, and without an official name yet: a playable prototype, with first playtests done."
+        "A co-op game prototype for three players. Each one plays an animal with its own ability: the chicken glides, the bear pushes heavy objects, and the monkey climbs walls and jumps off them.",
+        "The levels are built around teamwork: one player opens the way for another, or holds a switch while the others go through. Each mechanic comes in three steps: learn it safely, try it with a risk, then combine it with another one.",
+        "The hardest part is online play. A glide or a wall jump has to feel smooth for the player and look right on everyone else's screen, so movement runs on both the player's side and the server, while the server decides what happens in the level.",
+        "I started this game for the part of development I enjoy most: game logic that players experience directly. The first level can be played from start to finish. It is still in development, and has no official name yet."
       ],
       "media": [
         {
