@@ -89,6 +89,40 @@
       ]
     },
     {
+      "title": "Oozyd'venture",
+      "slug": "oozydventure",
+      "year": "2025",
+      "summary": "Play a slime that swallows objects and spits them back out, on a custom DirectX 12 engine.",
+      "tags": [
+        "C++",
+        "DirectX 12",
+        "SFML"
+      ],
+      "role": "Team",
+      "body": [
+        "You play a slime in a post-apocalyptic world, long after humans have disappeared, where the surviving creatures have mutated and gained special abilities.",
+        "The slime can absorb objects from its surroundings and spit them back out. Doing so changes its size, which helps it get past obstacles.",
+        "Made in three weeks by a team of three, in April 2025, on our own 3D engine: DirectX 12 for rendering, SFML for input and audio."
+      ],
+      "media": [
+        {
+          "type": "image",
+          "src": "/assets/media/oozydventure-boss.png",
+          "caption": "Boss fight: the world turns red"
+        },
+        {
+          "type": "image",
+          "src": "/assets/media/oozydventure-eat-boxes.png",
+          "caption": "Eating boxes to clear the way"
+        },
+        {
+          "type": "image",
+          "src": "/assets/media/oozydventure-level.png",
+          "caption": "The demo level"
+        }
+      ]
+    },
+    {
       "title": "DirectX 12 engine",
       "slug": "directx12-engine",
       "year": "2025",
