@@ -67,8 +67,24 @@
       ],
       "media": [
         {
-          "type": "placeholder",
-          "caption": "Video: gameplay"
+          "type": "image",
+          "src": "/assets/media/armonizer-arena-combat.png",
+          "caption": "Arena combat against several enemies"
+        },
+        {
+          "type": "image",
+          "src": "/assets/media/armonizer-exploration.png",
+          "caption": "Exploring the first level"
+        },
+        {
+          "type": "image",
+          "src": "/assets/media/armonizer-level-temple.png",
+          "caption": "The level and its temple"
+        },
+        {
+          "type": "image",
+          "src": "/assets/media/armonizer-destructible-scenery.png",
+          "caption": "Destroying scenery to move forward"
         }
       ]
     },
@@ -88,8 +104,19 @@
       ],
       "media": [
         {
-          "type": "placeholder",
-          "caption": "Image: engine running"
+          "type": "image",
+          "src": "/assets/media/directx12-space-scene.png",
+          "caption": "A space game scene running on the engine"
+        },
+        {
+          "type": "image",
+          "src": "/assets/media/directx12-particles-test.png",
+          "caption": "Test scene with textures and particles"
+        },
+        {
+          "type": "image",
+          "src": "/assets/media/directx12-first-render.png",
+          "caption": "First 3D render"
         }
       ]
     },
