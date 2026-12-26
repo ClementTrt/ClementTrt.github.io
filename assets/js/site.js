@@ -1,4 +1,5 @@
 /* Site animations: dotted background lit by the mouse, Blueprint graph (home page), 3D tilt of the cards.
+   Project pages: small pictures that change the large one, and enlarged view.
    Settings are in the SETTINGS block just below. */
 (function () {
   "use strict";
@@ -114,6 +115,62 @@
     if (document.fonts) document.fonts.ready.then(draw);
     draw();
   }
+
+  /* ===== Project page: strip of small pictures, enlarged view ===== */
+  document.querySelectorAll(".gallery").forEach(function (gal) {
+    var figs = [].slice.call(gal.querySelectorAll("figure")), thumbs = [].slice.call(gal.querySelectorAll(".strip button"));
+    var play = function (v) { if (v && !reduce) { var p = v.play(); if (p) p.catch(function () {}); } };
+    var stop = function (fig) {
+      var v = fig.querySelector("video"), f = fig.querySelector("iframe");
+      if (v) v.pause();
+      if (f) f.src = f.src;   /* the only way to silence a YouTube player that is no longer shown */
+    };
+    var show = function (i) {
+      figs.forEach(function (f, j) {
+        if (j !== i && f.classList.contains("on")) { f.classList.remove("on"); stop(f); }
+      });
+      figs[i].classList.add("on"); play(figs[i].querySelector("video"));
+      thumbs.forEach(function (t, j) { t.setAttribute("aria-pressed", j === i); });
+    };
+    thumbs.forEach(function (t, i) { t.addEventListener("click", function () { if (!figs[i].classList.contains("on")) show(i); }); });
+    figs.forEach(function (f, i) { if (i) { var v = f.querySelector("video"); if (v) v.pause(); } });
+
+    var big = figs.filter(function (f) { return f.querySelector(".zoom"); });
+    if (!big.length || !window.HTMLDialogElement) { big.forEach(function (f) { f.querySelector(".zoom").remove(); }); return; }
+    var box = document.createElement("dialog"), stage = document.createElement("div"), bar = document.createElement("div"), text = document.createElement("span"), at = 0;
+    var button = function (sign, word, action) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = sign; b.setAttribute("aria-label", word);
+      b.addEventListener("click", action); return b;
+    };
+    var go = function (i) {
+      at = (i + big.length) % big.length;
+      var from = big[at].querySelector(".media img, .media video"), copy = from.cloneNode(true), cap = big[at].querySelector("figcaption");
+      copy.removeAttribute("loading"); if (copy.tagName === "VIDEO") { copy.muted = true; copy.controls = true; }
+      stage.replaceChildren(copy); play(copy.tagName === "VIDEO" ? copy : null);
+      text.textContent = (big.length > 1 ? (at + 1) + " / " + big.length + " · " : "") + (cap ? cap.textContent : "");
+      box.setAttribute("aria-label", cap ? cap.textContent : "");
+    };
+    box.className = "viewer"; bar.className = "bar"; text.setAttribute("aria-live", "polite");
+    if (big.length > 1) bar.append(button("←", gal.dataset.previous, function () { go(at - 1); }));
+    bar.append(text);
+    if (big.length > 1) bar.append(button("→", gal.dataset.next, function () { go(at + 1); }));
+    bar.append(button("✕", gal.dataset.close, function () { box.close(); }));
+    box.append(stage, bar); document.body.append(box);
+    box.addEventListener("click", function (e) { if (e.target === box) box.close(); });
+    box.addEventListener("keydown", function (e) {
+      if (e.target.tagName === "VIDEO") return;   /* there, the arrows move inside the video */
+      if (e.key === "ArrowLeft") go(at - 1); else if (e.key === "ArrowRight") go(at + 1);
+    });
+    box.addEventListener("close", function () {
+      stage.replaceChildren();
+      var i = figs.indexOf(big[at]); show(i); (big[at].querySelector(".zoom")).focus();
+    });
+    big.forEach(function (f, i) {
+      var open = function () { var v = f.querySelector("video"); if (v) v.pause(); go(i); box.showModal(); };
+      f.querySelector(".zoom").addEventListener("click", open);
+      var img = f.querySelector(".media img"); if (img) img.addEventListener("click", open);
+    });
+  });
 
   /* ===== Card tilt ===== */
   document.querySelectorAll(".card").forEach(function (cd) {

@@ -1,7 +1,10 @@
 {
   "projects_page": {
     "title": "Projects",
-    "lead": "A selection of Unreal Engine and C++ work, from custom engines to online gameplay."
+    "lead": "A selection of Unreal Engine and C++ work, from custom engines to online gameplay.",
+    "main_title": "Unreal Engine projects",
+    "training_title": "Training projects",
+    "training_lead": "C++ projects from my training, some of them on our own DirectX 12 engine."
   },
   "projects": [
     {
@@ -15,6 +18,7 @@
         "Multiplayer"
       ],
       "role": "Solo",
+      "training": false,
       "body": [
         "A cooperative game prototype where each player controls an animal with its own ability: a chicken that glides, a bear that pushes heavy objects, a monkey that climbs.",
         "I started it for the part of game development I enjoy most: game logic that players experience directly.",
@@ -39,6 +43,7 @@
         "Plugin"
       ],
       "role": "Solo",
+      "training": false,
       "body": [
         "A speaker inside the game world that players control from their own phone, after scanning a QR code.",
         "Built as Unreal Engine plugins (Connected Speaker and Embedded Py)."
@@ -61,6 +66,7 @@
         "Team lead"
       ],
       "role": "Team lead",
+      "training": true,
       "body": [
         "A student adventure game demo, made from June to September 2025 on a custom low-level 3D engine written with DirectX 12.",
         "I recruited the multidisciplinary team (two developers, two artists) and managed the whole project."
@@ -99,6 +105,7 @@
         "SFML"
       ],
       "role": "Team",
+      "training": true,
       "body": [
         "You play a slime in a post-apocalyptic world, long after humans have disappeared, where the surviving creatures have mutated and gained special abilities.",
         "The slime can absorb objects from its surroundings and spit them back out. Doing so changes its size, which helps it get past obstacles.",
@@ -133,6 +140,7 @@
         "ECS"
       ],
       "role": "Team",
+      "training": true,
       "body": [
         "A 3D game engine written in C++ on DirectX 12, built around an entity component system (ECS)."
       ],
@@ -165,6 +173,7 @@
         "Networking"
       ],
       "role": "Team",
+      "training": true,
       "body": [
         "A simple networked multiplayer game with a client-server architecture over UDP, written in C++ with SFML."
       ],
@@ -187,6 +196,7 @@
         "ImGui"
       ],
       "role": "Team",
+      "training": true,
       "body": [
         "A program optimised with multithreading, without using std::thread, written in C++ with CMake, Raylib and ImGui."
       ],

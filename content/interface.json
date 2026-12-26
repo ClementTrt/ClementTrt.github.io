@@ -11,6 +11,11 @@
     "year": "Year",
     "role": "Role",
     "download_pdf": "Download the PDF",
-    "no_media": "Footage coming soon"
+    "no_media": "Footage coming soon",
+    "show": "Show",
+    "enlarge": "Enlarge",
+    "previous": "Previous",
+    "next": "Next",
+    "close": "Close"
   }
 }

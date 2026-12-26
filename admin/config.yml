@@ -72,6 +72,9 @@ collections:
             fields:
               - {name: title, label: Titre, widget: string}
               - {name: lead, label: Introduction, widget: text}
+              - {name: main_title, label: Titre du premier groupe, widget: string, required: false}
+              - {name: training_title, label: Titre du groupe des projets de formation, widget: string, required: false}
+              - {name: training_lead, label: Phrase sous ce titre, widget: text, required: false}
           - name: projects
             label: Projets
             label_singular: un projet
@@ -91,13 +94,14 @@ collections:
               - {name: summary, label: Résumé, widget: text}
               - {name: tags, label: Étiquettes, label_singular: une étiquette, widget: list, required: false, field: {name: tag, label: Étiquette, widget: string}}
               - {name: role, label: Rôle, widget: string}
+              - {name: training, label: Projet de formation, widget: boolean, required: false, default: false, hint: "Coché : le projet est rangé dans le groupe des projets de formation, en bas de la page Projets."}
               - {name: body, label: Paragraphes, label_singular: un paragraphe, widget: list, required: false, field: {name: paragraph, label: Paragraphe, widget: text}}
               - name: media
                 label: Images et vidéos
                 label_singular: une image ou une vidéo
                 widget: list
                 required: false
-                hint: La première sert aussi d'image sur la carte du projet.
+                hint: La première s'affiche en grand et sert aussi d'image sur la carte du projet. Les autres sont en miniatures dessous.
                 types:
                   - name: image
                     label: Image
@@ -247,5 +251,10 @@ collections:
               - {name: year, label: Mot « année », widget: string}
               - {name: role, label: Mot « rôle », widget: string}
               - {name: no_media, label: Texte affiché quand une image manque, widget: string}
+              - {name: show, label: "Miniatures : afficher", widget: string}
+              - {name: enlarge, label: Bouton « agrandir », widget: string}
+              - {name: previous, label: "Image agrandie : précédente", widget: string}
+              - {name: next, label: "Image agrandie : suivante", widget: string}
+              - {name: close, label: "Image agrandie : fermer", widget: string}
               - {name: skip, label: Lien « aller au contenu » (clavier), widget: string}
               - {name: menu, label: Nom du menu (lecteurs d'écran), widget: string}

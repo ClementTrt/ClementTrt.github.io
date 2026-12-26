@@ -42,7 +42,7 @@ REQUIRED = {   # fields the pages cannot do without
     "cv": ["title", "lead", "sections"],
     "about": ["title", "body"],
     "interface": ["menu", "skip", "nav_home", "nav_projects", "nav_cv", "nav_about", "all_projects", "open_project",
-                  "year", "role", "download_pdf", "no_media"],
+                  "year", "role", "download_pdf", "no_media", "show", "enlarge", "previous", "next", "close"],
 }
 LISTS = {"services": dict, "featured": str, "nodes": dict, "projects": dict, "tags": str, "body": str, "media": dict,
          "sections": dict, "items": dict}   # these fields must be lists, and of what
@@ -274,12 +274,11 @@ def still(item):
 
 
 def add_thumbnails(projects, warnings):
-    """Give a "poster" to each YouTube video that comes first in a project and has none: the video's own thumbnail.
-    It is saved with the site, so visitors do not contact YouTube on the cards. No connection: a warning, never an error."""
-    for p in projects:
-        first = p["media"][0] if p.get("media") else {}
-        video = str(first.get("src", ""))
-        if first.get("type") != "youtube" or first.get("poster") or not VIDEO_ID.fullmatch(video):
+    """Give a "poster" to each YouTube video that has none: the video's own thumbnail, for the card and the small pictures.
+    It is saved with the site, so visitors do not contact YouTube before they open the video. No connection: a warning, never an error."""
+    for p, m in [(p, m) for p in projects for m in p.get("media", [])]:
+        video = str(m.get("src", ""))
+        if m.get("type") != "youtube" or m.get("poster") or not VIDEO_ID.fullmatch(video):
             continue
         name = f"{THUMB_PREFIX}{video}.jpg"
         target = OUT / "assets" / "media" / name
@@ -294,9 +293,36 @@ def add_thumbnails(projects, warnings):
                 target.write_bytes(image)
                 break
         if target.exists():
-            first["poster"] = name
+            m["poster"] = name
         else:
-            warnings.append(f'project "{p["title"]}": the thumbnail of its YouTube video could not be fetched, so its card shows a placeholder.')
+            warnings.append(f'project "{p["title"]}": the thumbnail of its YouTube video could not be fetched, so a placeholder is shown instead.')
+
+
+def viewer(media, root):
+    """The media of a project page: one large at a time, and a strip of small pictures to choose from (see site.js).
+    Without JavaScript, they are all shown one below the other."""
+    figures, thumbs = "", ""
+    for i, m in enumerate(media):
+        kind, cap = m.get("type", "placeholder"), esc(m.get("caption", ""))
+        shown = media_html(m, root)
+        zoom = (f'<button type="button" class="zoom" aria-label="{esc(UI["enlarge"])}: {cap}">⤢</button>'
+                if kind in ("image", "loop") and m.get("src") else "")
+        text = "" if kind == "placeholder" else f"<figcaption>{cap}</figcaption>"
+        figures += f'<figure{" class=on" if i == 0 else ""}><div class="frame">{shown}{zoom}</div>{text}</figure>'
+        small = still(m)
+        if small.get("type") == "image" and small.get("src"):
+            picture = f'<img src="{media_url(small["src"], root)}" alt="">'
+        elif small.get("type") == "loop" and small.get("src"):
+            picture = f'<video src="{media_url(small["src"], root)}" muted playsinline preload="metadata"></video>'
+        else:
+            picture = ""
+        play = '<b aria-hidden="true">▶</b>' if kind in ("loop", "youtube") else ""
+        thumbs += (f'<button type="button" aria-pressed="{"true" if i == 0 else "false"}" aria-label="{esc(UI["show"])}: {cap or i + 1}">'
+                   f'<span class="media{"" if picture else " ph"}">{picture}{play}</span></button>')
+    strip = f'<div class="strip">{thumbs}</div>' if len(media) > 1 else ""
+    words = " ".join(f'data-{w}="{esc(UI[w])}"' for w in ("previous", "next", "close"))
+    return (f'<div class="gallery" {words}>{figures}{strip}</div>'
+            '<noscript><style>.gallery figure{display:block}.strip,.zoom{display:none}</style></noscript>')
 
 
 def chips(tags):
@@ -308,6 +334,19 @@ def card(p, root, level=3):
     return (f'<a class="card" href="{root}projects/{esc(p["slug"])}/index.html">{media_html(still(first), root)}'
             f'<div class="body"><div class="meta">{esc(p.get("year", ""))} · {esc(p.get("role", ""))}</div>'
             f'<h{level}>{esc(p["title"])}</h{level}><p>{esc(p["summary"])}</p>{chips(p.get("tags", []))}</div></a>')
+
+
+def is_training(p):
+    return p.get("training") == "True"   # the tick box of the editor (true), turned into a text by clean()
+
+
+def project_group(title, lead, projects, root):
+    """One group of cards on the Projects page. An empty group is not shown."""
+    if not projects:
+        return ""
+    head = (f'<h2 class="group">{esc(title)}</h2>' if title else "") + (f'<p class="sub">{esc(lead)}</p>' if lead else "")
+    return (f'<section class="wrap project-group">{head}'
+            f'<div class="cards">{"".join(card(p, root, 3 if title else 2) for p in projects)}</div></section>')
 
 
 def graph_html(graph, projects, root):
@@ -435,18 +474,18 @@ def main():
     root = "../"
     pp = data["projects_page"]
     content = (f'<div class="wrap page-head"><h1>{esc(pp["title"])}</h1><p class="lead">{esc(pp["lead"])}</p></div>'
-               f'<section class="wrap" style="padding-top:0"><div class="cards">{"".join(card(p, root, 2) for p in projects)}</div></section>')
+               + project_group(pp.get("main_title"), "", [p for p in projects if not is_training(p)], root)
+               + project_group(pp.get("training_title"), pp.get("training_lead"), [p for p in projects if is_training(p)], root))
     write(OUT / "projects" / "index.html", page(tpl, site, root, f'{pp["title"]} · {site["name"]}', content, "projects",
                                                path="projects/", description=pp["lead"]))
 
     # One page per project
     root = "../../"
     for p in projects:
-        gallery = "".join(f'<figure>{media_html(m, root)}' + ("" if m.get("type", "placeholder") == "placeholder" else f'<figcaption>{esc(m.get("caption", ""))}</figcaption>') + "</figure>" for m in p.get("media", []))
         body = "".join(f"<p>{esc(t)}</p>" for t in p.get("body", []))
         content = (f'<div class="wrap page-head"><a class="back" href="{root}projects/index.html">← {esc(UI["all_projects"])}</a>'
                    f'<h1>{esc(p["title"])}</h1><p class="lead">{esc(p["summary"])}</p></div>'
-                   f'<section class="wrap" style="padding-top:0"><div class="project-grid"><div><div class="gallery">{gallery}</div>'
+                   f'<section class="wrap" style="padding-top:0"><div class="project-grid"><div>{viewer(p.get("media", []), root)}'
                    f'<div class="prose" style="margin-top:34px">{body}</div></div>'
                    f'<aside class="facts"><dl><dt>{esc(UI["year"])}</dt><dd>{esc(p.get("year", ""))}</dd><dt>{esc(UI["role"])}</dt><dd>{esc(p.get("role", ""))}</dd></dl>'
                    f'{chips(p.get("tags", []))}</aside></div></section>')
