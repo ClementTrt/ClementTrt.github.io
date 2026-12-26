@@ -114,6 +114,7 @@ collections:
                     widget: object
                     fields:
                       - {name: src, label: Vidéo, widget: file, accept: video/mp4, choose_url: false, hint: "Vidéo MP4 de 10 Mo au plus, jouée en boucle et sans son."}
+                      - {name: poster, label: Image fixe de la vidéo, widget: image, choose_url: false, required: false, hint: "Conseillée : elle s'affiche sur la carte et avant la lecture. La vidéo n'est alors chargée que si le visiteur la regarde."}
                       - {name: caption, label: Légende, widget: string}
                   - name: youtube
                     label: Vidéo YouTube
@@ -126,7 +127,7 @@ collections:
                     label: Emplacement en attente
                     widget: object
                     fields:
-                      - {name: caption, label: Note pour vous, widget: string, required: false, hint: Elle n'apparaît pas sur la page.}
+                      - {name: caption, label: Note pour vous, widget: string, required: false, hint: "Elle n'apparaît pas sur le site, mais elle reste lisible dans le dépôt public : rien de privé."}
 
       - name: cv
         label: CV
@@ -256,5 +257,7 @@ collections:
               - {name: previous, label: "Image agrandie : précédente", widget: string}
               - {name: next, label: "Image agrandie : suivante", widget: string}
               - {name: close, label: "Image agrandie : fermer", widget: string}
+              - {name: context, label: Mot « contexte », widget: string}
+              - {name: training_project, label: Mention « projet de formation », widget: string}
               - {name: skip, label: Lien « aller au contenu » (clavier), widget: string}
               - {name: menu, label: Nom du menu (lecteurs d'écran), widget: string}

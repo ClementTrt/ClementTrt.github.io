@@ -16,6 +16,8 @@
     "enlarge": "Enlarge",
     "previous": "Previous",
     "next": "Next",
-    "close": "Close"
+    "close": "Close",
+    "context": "Context",
+    "training_project": "Student project"
   }
 }

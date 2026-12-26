@@ -42,7 +42,8 @@ REQUIRED = {   # fields the pages cannot do without
     "cv": ["title", "lead", "sections"],
     "about": ["title", "body"],
     "interface": ["menu", "skip", "nav_home", "nav_projects", "nav_cv", "nav_about", "all_projects", "open_project",
-                  "year", "role", "download_pdf", "no_media", "show", "enlarge", "previous", "next", "close"],
+                  "year", "role", "download_pdf", "no_media", "show", "enlarge", "previous", "next", "close",
+                  "context", "training_project"],
 }
 LISTS = {"services": dict, "featured": str, "nodes": dict, "projects": dict, "tags": str, "body": str, "media": dict,
          "sections": dict, "items": dict}   # these fields must be lists, and of what
@@ -95,6 +96,8 @@ def check(data):
             warnings.append(f'{where}: the slug "{slug}" is already used by another project, so this one becomes "{slug}-{n}".')
             p["slug"] = slug = f"{slug}-{n}"
         slugs.append(slug)
+        if p.get("training", "False") not in ("True", "False"):
+            warnings.append(f'{where}: "training" must be true or false, so the project is not put with the training projects.')
         for j, m in enumerate(p.get("media", []), 1):
             check_media(m, f"{where}, media {j}", warnings, placeholders)
 
@@ -188,13 +191,15 @@ def check_media(m, where, warnings, placeholders):
         if not VIDEO_ID.fullmatch(src):
             warnings.append(f'{where}: "{src}" is not the link of a YouTube video, so a placeholder is shown.')
     elif not has_file(src):
-        warnings.append(f"{where}: the file assets/media/{src} does not exist (check the spelling and the capitals).")
+        warnings.append(f"{where}: the file assets/media/{src} does not exist (check the spelling and the capitals), so a placeholder is shown.")
+        m["type"] = "placeholder"
     else:
         size = (ASSETS / "media" / src).stat().st_size / 1e6
         if size > MAX_MEDIA_MB:
             warnings.append(f"{where}: {src} weighs {size:.0f} MB (advised: {MAX_MEDIA_MB} MB at most). Shrink it, or put long videos on YouTube.")
     if m.get("poster") and not has_file(m["poster"]):
         warnings.append(f'{where}: the poster assets/media/{m["poster"]} does not exist (check the spelling and the capitals).')
+        del m["poster"]
     if kind in ("image", "loop", "youtube") and not m.get("caption"):
         warnings.append(f'{where}: no "caption" (it is also what screen readers say).')
 
@@ -226,6 +231,8 @@ def clean(value):
         return str(value)
     if isinstance(value, dict):
         value = {k: clean(v) for k, v in value.items() if v is not None}
+        if "training" in value:
+            value["training"] = str(value["training"]).strip().capitalize()   # true, "true" and "True" all count
         if value.get("type") == "youtube":
             found = re.search(r"(?:youtu\.be/|[?&]v=|/(?:shorts|embed|live)/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])", str(value.get("src", "")))
             if found:
@@ -254,8 +261,10 @@ def media_html(item, root, extra_class=""):
     if kind == "image" and src:
         return f'<div class="{cls}"><img src="{media_url(src, root)}" alt="{cap}" loading="lazy"></div>'
     if kind == "loop" and src:
-        return (f'<div class="{cls}"><video src="{media_url(src, root)}" autoplay muted loop playsinline '
-                f'preload="metadata" aria-label="{cap}"></video></div>')
+        # Never loaded nor played on its own: site.js starts it when it can be seen (project page) or pointed at (card)
+        poster = f'poster="{media_url(item["poster"], root)}" preload="none"' if item.get("poster") else 'preload="metadata"'
+        return (f'<div class="{cls}"><video src="{media_url(src, root)}" {poster} muted loop playsinline '
+                f'aria-label="{cap}"></video></div>')
     if kind == "youtube" and VIDEO_ID.fullmatch(src):
         return (f'<div class="{cls}"><iframe src="{YOUTUBE_HOST}{esc(src)}" title="{cap}" loading="lazy" '
                 f'allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" '
@@ -298,26 +307,30 @@ def add_thumbnails(projects, warnings):
             warnings.append(f'project "{p["title"]}": the thumbnail of its YouTube video could not be fetched, so a placeholder is shown instead.')
 
 
-def viewer(media, root):
+def viewer(media, root, title):
     """The media of a project page: one large at a time, and a strip of small pictures to choose from (see site.js).
     Without JavaScript, they are all shown one below the other."""
     figures, thumbs = "", ""
     for i, m in enumerate(media):
-        kind, cap = m.get("type", "placeholder"), esc(m.get("caption", ""))
-        shown = media_html(m, root)
-        zoom = (f'<button type="button" class="zoom" aria-label="{esc(UI["enlarge"])}: {cap}">⤢</button>'
+        kind = m.get("type", "placeholder")
+        cap = "" if kind == "placeholder" else esc(m.get("caption", ""))   # the note of a placeholder is never published
+        name = cap or f"{esc(title)}, {i + 1}"
+        shown = media_html(m, root).replace("<video ", "<video controls ")
+        zoom = (f'<button type="button" class="zoom" aria-label="{esc(UI["enlarge"])}: {name}">⤢</button>'
                 if kind in ("image", "loop") and m.get("src") else "")
-        text = "" if kind == "placeholder" else f"<figcaption>{cap}</figcaption>"
-        figures += f'<figure{" class=on" if i == 0 else ""}><div class="frame">{shown}{zoom}</div>{text}</figure>'
+        text = f"<figcaption>{cap}</figcaption>" if cap else ""
+        figures += f'<figure{" class=on" if i == 0 else ""} data-name="{name}"><div class="frame">{shown}{zoom}</div>{text}</figure>'
         small = still(m)
         if small.get("type") == "image" and small.get("src"):
             picture = f'<img src="{media_url(small["src"], root)}" alt="">'
+        elif small.get("type") == "loop" and small.get("poster"):
+            picture = f'<img src="{media_url(small["poster"], root)}" alt="">'
         elif small.get("type") == "loop" and small.get("src"):
             picture = f'<video src="{media_url(small["src"], root)}" muted playsinline preload="metadata"></video>'
         else:
             picture = ""
         play = '<b aria-hidden="true">▶</b>' if kind in ("loop", "youtube") else ""
-        thumbs += (f'<button type="button" aria-pressed="{"true" if i == 0 else "false"}" aria-label="{esc(UI["show"])}: {cap or i + 1}">'
+        thumbs += (f'<button type="button" aria-pressed="{"true" if i == 0 else "false"}" aria-label="{esc(UI["show"])}: {name}">'
                    f'<span class="media{"" if picture else " ph"}">{picture}{play}</span></button>')
     strip = f'<div class="strip">{thumbs}</div>' if len(media) > 1 else ""
     words = " ".join(f'data-{w}="{esc(UI[w])}"' for w in ("previous", "next", "close"))
@@ -377,7 +390,7 @@ def graph_html(graph, projects, root):
             if m.get("type") == "image" and m.get("src"):
                 prev = f'<div class="prev"><img src="{media_url(m["src"], root)}" alt=""></div>'
             elif m.get("type") == "loop" and m.get("src"):
-                prev = f'<div class="prev"><video src="{media_url(m["src"], root)}" autoplay muted loop playsinline></video></div>'
+                prev = f'<div class="prev">{media_html(m, root)}</div>'
         link = f'<a class="open" href="{href}" aria-label="{esc(UI["open_project"])}: {esc(project["title"])}">{esc(UI["open_project"])} →</a>' if project else ""
         parts.append(
             f'<div class="node pos{i} {esc(n["kind"])}"' + (f' data-href="{href}"' if href else "") + '>'
@@ -485,9 +498,10 @@ def main():
         body = "".join(f"<p>{esc(t)}</p>" for t in p.get("body", []))
         content = (f'<div class="wrap page-head"><a class="back" href="{root}projects/index.html">← {esc(UI["all_projects"])}</a>'
                    f'<h1>{esc(p["title"])}</h1><p class="lead">{esc(p["summary"])}</p></div>'
-                   f'<section class="wrap" style="padding-top:0"><div class="project-grid"><div>{viewer(p.get("media", []), root)}'
+                   f'<section class="wrap" style="padding-top:0"><div class="project-grid"><div>{viewer(p.get("media", []), root, p["title"])}'
                    f'<div class="prose" style="margin-top:34px">{body}</div></div>'
-                   f'<aside class="facts"><dl><dt>{esc(UI["year"])}</dt><dd>{esc(p.get("year", ""))}</dd><dt>{esc(UI["role"])}</dt><dd>{esc(p.get("role", ""))}</dd></dl>'
+                   f'<aside class="facts"><dl><dt>{esc(UI["year"])}</dt><dd>{esc(p.get("year", ""))}</dd><dt>{esc(UI["role"])}</dt><dd>{esc(p.get("role", ""))}</dd>'
+                   + (f'<dt>{esc(UI["context"])}</dt><dd>{esc(UI["training_project"])}</dd>' if is_training(p) else "") + '</dl>'
                    f'{chips(p.get("tags", []))}</aside></div></section>')
         write(OUT / "projects" / p["slug"] / "index.html", page(tpl, site, root, f'{p["title"]} · {site["name"]}', content, "projects",
                                                               path=f'projects/{p["slug"]}/', description=p["summary"]))

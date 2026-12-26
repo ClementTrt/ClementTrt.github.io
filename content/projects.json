@@ -1,10 +1,10 @@
 {
   "projects_page": {
     "title": "Projects",
-    "lead": "A selection of Unreal Engine and C++ work, from custom engines to online gameplay.",
+    "lead": "A selection of Unreal Engine and C++ work, from online gameplay to custom engines.",
     "main_title": "Unreal Engine projects",
-    "training_title": "Training projects",
-    "training_lead": "C++ projects from my training, some of them on our own DirectX 12 engine."
+    "training_title": "Student projects",
+    "training_lead": "C++ projects from my degree, some of them on our own DirectX 12 engine."
   },
   "projects": [
     {
@@ -21,7 +21,7 @@
       "training": false,
       "body": [
         "A co-op game prototype for three players. Each one plays an animal with its own ability: the chicken glides, the bear pushes heavy objects, and the monkey climbs walls and jumps off them.",
-        "The levels are built around teamwork: one player opens the way for another, or holds a switch while the others go through. Each mechanic comes in three steps: learn it safely, try it with a risk, then combine it with another one.",
+        "The levels are built around teamwork: one player opens the way for another, or holds a switch while the others go through. I design each mechanic in three steps: learn it safely, try it with a risk, then combine it with another one.",
         "The hardest part is online play. A glide or a wall jump has to feel smooth for the player and look right on everyone else's screen, so movement runs on both the player's side and the server, while the server decides what happens in the level.",
         "I started this game for the part of development I enjoy most: game logic that players experience directly. The first level can be played from start to finish. It is still in development, and has no official name yet."
       ],
@@ -48,23 +48,23 @@
         "Connected Speaker is an Unreal Engine plugin that puts speakers inside a game world. Players scan a QR code and control the music from their own phone, with no app to install, or from a menu in the game.",
         "I created it to meet the needs of a company, Earniverse, then turned it into a product. In multiplayer, every player sees and hears the same speakers.",
         "To host the page that phones open, I also built Embedded Py, a second plugin that runs Python inside an Unreal Engine game while it is being played.",
-        "The hardest part was testing: making sure that everything keeps working in real conditions, on the same Wi-Fi or online, with one phone or with hundreds. It was load-tested with 800 simulated phones on a packaged game.",
+        "The hardest part was testing: making sure that everything keeps working on the same Wi-Fi or online, with one phone or with hundreds. It was load-tested with 800 simulated phones on a packaged game.",
         "Both plugins will be released on Fab in early 2027."
       ],
       "media": [
         {
           "type": "image",
-          "src": "/assets/media/connected-speaker-cover.png",
+          "src": "/assets/media/connected-speaker-cover.webp",
           "caption": "Connected Speaker: the in-game menu and the phone page"
         },
         {
           "type": "image",
-          "src": "/assets/media/connected-speaker-phone-and-game.png",
+          "src": "/assets/media/connected-speaker-phone-and-game.webp",
           "caption": "The phone and the game stay in sync"
         },
         {
           "type": "image",
-          "src": "/assets/media/connected-speaker-multiplayer.png",
+          "src": "/assets/media/connected-speaker-multiplayer.webp",
           "caption": "Two players see the same speaker"
         }
       ]
@@ -73,7 +73,7 @@
       "title": "The ArmOnizer",
       "slug": "the-armonizer",
       "year": "2025",
-      "summary": "An adventure game demo on a custom low-level DirectX 12 engine, with a team I put together.",
+      "summary": "A student adventure game demo on a custom low-level DirectX 12 engine, with a team I put together.",
       "tags": [
         "C++",
         "DirectX 12",
@@ -83,29 +83,29 @@
       "training": true,
       "body": [
         "A first-person adventure game demo with two modes: a first story level, where you destroy parts of the scenery to move forward, and an arena with waves of enemies.",
-        "I recruited a team of five from different schools of my campus (two developers, two artists and a communication lead) and led the project for four months, from June to September 2025.",
+        "I put together a team of five from different schools on my campus (two developers, two artists and a communication lead) and led the project for four months, from June to September 2025.",
         "The game runs on a low-level 3D engine written with DirectX 12, which we took further for this project, including loading 3D models.",
         "It was my first long project as a lead. Coordinating code, art and communication taught me as much as the programming itself."
       ],
       "media": [
         {
           "type": "image",
-          "src": "/assets/media/armonizer-arena-combat.png",
+          "src": "/assets/media/armonizer-arena-combat.webp",
           "caption": "Arena combat against several enemies"
         },
         {
           "type": "image",
-          "src": "/assets/media/armonizer-exploration.png",
+          "src": "/assets/media/armonizer-exploration.webp",
           "caption": "Exploring the first level"
         },
         {
           "type": "image",
-          "src": "/assets/media/armonizer-level-temple.png",
+          "src": "/assets/media/armonizer-level-temple.webp",
           "caption": "The level and its temple"
         },
         {
           "type": "image",
-          "src": "/assets/media/armonizer-destructible-scenery.png",
+          "src": "/assets/media/armonizer-destructible-scenery.webp",
           "caption": "Destroying scenery to move forward"
         }
       ]
@@ -130,17 +130,17 @@
       "media": [
         {
           "type": "image",
-          "src": "/assets/media/oozydventure-boss.png",
+          "src": "/assets/media/oozydventure-boss.webp",
           "caption": "Boss fight: the world turns red"
         },
         {
           "type": "image",
-          "src": "/assets/media/oozydventure-eat-boxes.png",
+          "src": "/assets/media/oozydventure-eat-boxes.webp",
           "caption": "Eating boxes to clear the way"
         },
         {
           "type": "image",
-          "src": "/assets/media/oozydventure-level.png",
+          "src": "/assets/media/oozydventure-level.webp",
           "caption": "The demo level"
         }
       ]
@@ -165,17 +165,17 @@
       "media": [
         {
           "type": "image",
-          "src": "/assets/media/directx12-space-scene.png",
+          "src": "/assets/media/directx12-space-scene.webp",
           "caption": "A space game scene running on the engine"
         },
         {
           "type": "image",
-          "src": "/assets/media/directx12-particles-test.png",
+          "src": "/assets/media/directx12-particles-test.webp",
           "caption": "Test scene with textures and particles"
         },
         {
           "type": "image",
-          "src": "/assets/media/directx12-first-render.png",
+          "src": "/assets/media/directx12-first-render.webp",
           "caption": "First 3D render"
         }
       ]
@@ -217,7 +217,7 @@
       "role": "Team",
       "training": true,
       "body": [
-        "Spheres move and collide inside a cube, and the program shares the work between several threads. The panel shows what each thread is doing.",
+        "Spheres move and collide inside a cube, and the program shares the work between several threads. The panel in the video shows what each thread is doing.",
         "The cube is divided into cells, grouped into packs. A scheduler gives a pack to each free thread, then another one as soon as the work is done.",
         "The rule was not to use std::thread: we wrote our own thread class, a thread-safe queue and the scheduler. Made in two weeks by a team of two."
       ],
@@ -225,7 +225,8 @@
         {
           "type": "loop",
           "src": "/assets/media/multithreading-spheres.mp4",
-          "caption": "Eight threads sharing the collisions of hundreds of spheres"
+          "caption": "Eight threads sharing the collisions of hundreds of spheres",
+          "poster": "/assets/media/multithreading-spheres.webp"
         }
       ]
     }

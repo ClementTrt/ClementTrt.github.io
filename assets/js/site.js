@@ -17,10 +17,14 @@
 
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* Visitors who ask their system for less motion: videos wait for a click, the background and the graph stay still. */
-  if (reduce) document.querySelectorAll("video").forEach(function (v) {
-    v.removeAttribute("autoplay"); v.autoplay = false; v.pause();
-    if (!v.closest(".card, .node")) v.controls = true;   /* inside a link, controls would catch the click */
+  /* Videos: on a card or a node, they play while the mouse or the keyboard is on it; on a project page, once they can be seen.
+     Visitors who ask their system for less motion start them themselves; the background and the graph stay still. */
+  var play = function (v) { if (v && !reduce) { var p = v.play(); if (p) p.catch(function () {}); } };
+  document.querySelectorAll(".card, .node").forEach(function (box) {
+    var v = box.querySelector("video");
+    if (!v) return;
+    ["mouseenter", "focusin"].forEach(function (e) { box.addEventListener(e, function () { play(v); }); });
+    ["mouseleave", "focusout"].forEach(function (e) { box.addEventListener(e, function () { v.pause(); }); });
   });
 
   /* ===== Background ===== */
@@ -119,7 +123,6 @@
   /* ===== Project page: strip of small pictures, enlarged view ===== */
   document.querySelectorAll(".gallery").forEach(function (gal) {
     var figs = [].slice.call(gal.querySelectorAll("figure")), thumbs = [].slice.call(gal.querySelectorAll(".strip button"));
-    var play = function (v) { if (v && !reduce) { var p = v.play(); if (p) p.catch(function () {}); } };
     var stop = function (fig) {
       var v = fig.querySelector("video"), f = fig.querySelector("iframe");
       if (v) v.pause();
@@ -133,7 +136,10 @@
       thumbs.forEach(function (t, j) { t.setAttribute("aria-pressed", j === i); });
     };
     thumbs.forEach(function (t, i) { t.addEventListener("click", function () { if (!figs[i].classList.contains("on")) show(i); }); });
-    figs.forEach(function (f, i) { if (i) { var v = f.querySelector("video"); if (v) v.pause(); } });
+    var first = figs[0] && figs[0].querySelector("video");
+    if (first && window.IntersectionObserver) new IntersectionObserver(function (seen, eye) {
+      if (seen[0].isIntersecting) { eye.disconnect(); play(first); }   /* only once: afterwards, the visitor decides */
+    }, { threshold: 0.3 }).observe(first);
 
     var big = figs.filter(function (f) { return f.querySelector(".zoom"); });
     if (!big.length || !window.HTMLDialogElement) { big.forEach(function (f) { f.querySelector(".zoom").remove(); }); return; }
@@ -144,11 +150,13 @@
     };
     var go = function (i) {
       at = (i + big.length) % big.length;
-      var from = big[at].querySelector(".media img, .media video"), copy = from.cloneNode(true), cap = big[at].querySelector("figcaption");
-      copy.removeAttribute("loading"); if (copy.tagName === "VIDEO") { copy.muted = true; copy.controls = true; }
+      var from = big[at].querySelector(".media img, .media video"), copy = from.cloneNode(true), name = big[at].dataset.name;
+      copy.removeAttribute("loading");
+      if (copy.tagName === "VIDEO") copy.muted = true;
+      else copy.style.maxWidth = from.naturalWidth ? from.naturalWidth * 2 + "px" : "";   /* a small image is not blown up */
       stage.replaceChildren(copy); play(copy.tagName === "VIDEO" ? copy : null);
-      text.textContent = (big.length > 1 ? (at + 1) + " / " + big.length + " · " : "") + (cap ? cap.textContent : "");
-      box.setAttribute("aria-label", cap ? cap.textContent : "");
+      text.textContent = (big.length > 1 ? (at + 1) + " / " + big.length + " · " : "") + name;
+      box.setAttribute("aria-label", name);
     };
     box.className = "viewer"; bar.className = "bar"; text.setAttribute("aria-live", "polite");
     if (big.length > 1) bar.append(button("←", gal.dataset.previous, function () { go(at - 1); }));
