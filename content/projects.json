@@ -45,13 +45,27 @@
       "role": "Solo",
       "training": false,
       "body": [
-        "A speaker inside the game world that players control from their own phone, after scanning a QR code.",
-        "Built as Unreal Engine plugins (Connected Speaker and Embedded Py)."
+        "Connected Speaker is an Unreal Engine plugin that puts speakers inside a game world. Players scan a QR code and control the music from their own phone, with no app to install, or from a menu in the game.",
+        "I created it to meet the needs of a company, Earniverse, then turned it into a product. In multiplayer, every player sees and hears the same speakers.",
+        "To host the page that phones open, I also built Embedded Py, a second plugin that runs Python inside an Unreal Engine game while it is being played.",
+        "The hardest part was testing: making sure that everything keeps working in real conditions, on the same Wi-Fi or online, with one phone or with hundreds. It was load-tested with 800 simulated phones on a packaged game.",
+        "Both plugins will be released on Fab in early 2027."
       ],
       "media": [
         {
-          "type": "placeholder",
-          "caption": "Loop: the phone controls the speaker"
+          "type": "image",
+          "src": "/assets/media/connected-speaker-cover.png",
+          "caption": "Connected Speaker: the in-game menu and the phone page"
+        },
+        {
+          "type": "image",
+          "src": "/assets/media/connected-speaker-phone-and-game.png",
+          "caption": "The phone and the game stay in sync"
+        },
+        {
+          "type": "image",
+          "src": "/assets/media/connected-speaker-multiplayer.png",
+          "caption": "Two players see the same speaker"
         }
       ]
     },
@@ -68,8 +82,10 @@
       "role": "Team lead",
       "training": true,
       "body": [
-        "A student adventure game demo, made from June to September 2025 on a custom low-level 3D engine written with DirectX 12.",
-        "I recruited the multidisciplinary team (two developers, two artists) and managed the whole project."
+        "A first-person adventure game demo with two modes: a first story level, where you destroy parts of the scenery to move forward, and an arena with waves of enemies.",
+        "I recruited a team of five from different schools of my campus (two developers, two artists and a communication lead) and led the project for four months, from June to September 2025.",
+        "The game runs on a low-level 3D engine written with DirectX 12, which we took further for this project, including loading 3D models.",
+        "It was my first long project as a lead. Coordinating code, art and communication taught me as much as the programming itself."
       ],
       "media": [
         {
@@ -142,7 +158,9 @@
       "role": "Team",
       "training": true,
       "body": [
-        "A 3D game engine written in C++ on DirectX 12, built around an entity component system (ECS)."
+        "A 3D game engine written in C++ on DirectX 12, built around an entity component system (ECS). Made in three weeks by a team of three, in March 2025.",
+        "It handles 3D rendering, collisions between boxes (AABB), simple physics and particles.",
+        "To show what it could do, we built a test scene and a playable space shooter, with three waves of enemies and a boss. The engine was then improved for Oozyd'venture."
       ],
       "media": [
         {
@@ -175,7 +193,8 @@
       "role": "Team",
       "training": true,
       "body": [
-        "A simple networked multiplayer game with a client-server architecture over UDP, written in C++ with SFML."
+        "A simple multiplayer game made to learn what happens underneath: a server and its clients exchange data over UDP. Written in C++ with SFML, in two weeks, by a team of two.",
+        "The server handles the data and sends it to all the players in real time, with basic multithreading."
       ],
       "media": [
         {
@@ -198,12 +217,15 @@
       "role": "Team",
       "training": true,
       "body": [
-        "A program optimised with multithreading, without using std::thread, written in C++ with CMake, Raylib and ImGui."
+        "Spheres move and collide inside a cube, and the program shares the work between several threads. The panel shows what each thread is doing.",
+        "The cube is divided into cells, grouped into packs. A scheduler gives a pack to each free thread, then another one as soon as the work is done.",
+        "The rule was not to use std::thread: we wrote our own thread class, a thread-safe queue and the scheduler. Made in two weeks by a team of two."
       ],
       "media": [
         {
-          "type": "placeholder",
-          "caption": "Image: timings before and after"
+          "type": "loop",
+          "src": "/assets/media/multithreading-spheres.mp4",
+          "caption": "Eight threads sharing the collisions of hundreds of spheres"
         }
       ]
     }
