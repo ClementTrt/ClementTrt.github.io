@@ -27,8 +27,10 @@
       ],
       "media": [
         {
-          "type": "placeholder",
-          "caption": "Loop: the chicken glides"
+          "type": "loop",
+          "src": "/assets/media/coop-prototype.mp4",
+          "caption": "Gliding, climbing, and opening the way for each other",
+          "poster": "/assets/media/coop-prototype.webp"
         }
       ]
     },
