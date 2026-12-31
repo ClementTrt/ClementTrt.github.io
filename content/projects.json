@@ -93,6 +93,18 @@
         },
         {
           "type": "loop",
+          "src": "/assets/media/armonizer-break-wall.mp4",
+          "caption": "Breaking a wall with the hammer to leave the temple",
+          "poster": "/assets/media/armonizer-break-wall.webp"
+        },
+        {
+          "type": "loop",
+          "src": "/assets/media/armonizer-push-boulder.mp4",
+          "caption": "Pushing a boulder with the hammer to open the way",
+          "poster": "/assets/media/armonizer-push-boulder.webp"
+        },
+        {
+          "type": "loop",
           "src": "/assets/media/armonizer-arena-gameplay.mp4",
           "caption": "Arena mode: waves of enemies",
           "poster": "/assets/media/armonizer-arena-gameplay.webp"
