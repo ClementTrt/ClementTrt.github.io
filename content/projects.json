@@ -284,8 +284,9 @@
       "body": "A simple multiplayer game made to learn what happens underneath: a server and its clients exchange data over UDP. Written in C++ with SFML, in two weeks, by a team of two.\n\nThe server handles the data and sends it to all the players in real time, with basic multithreading.",
       "media": [
         {
-          "type": "placeholder",
-          "caption": "Loop: two clients playing"
+          "type": "image",
+          "src": "/assets/media/multiplayer-server-diagram.png",
+          "caption": "How the server and the players exchange data"
         }
       ]
     },
