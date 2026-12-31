@@ -4,13 +4,13 @@
     "logo": "clement.trt",
     "role": "Freelance gameplay developer, Unreal Engine and C++",
     "description": "Freelance gameplay developer with Unreal Engine and C++: game mechanics, abilities and online co-op, plus the tools and plugins behind them.",
-    "language": "en",
-    "google_verification": "",
-    "url": "https://clementtrt.github.io/",
+    "google_verification": "<meta name=\"google-site-verification\" content=\"3u4fhlz20avhWQpIRUnjdK0qB3LA3kX4ozvunNgo_zM\" />",
     "contact": {
       "email": "ct.devpro@gmail.com",
       "linkedin": "https://www.linkedin.com/in/cl%C3%A9ment-touratier-5536791b1/",
       "_note": "Leave a field empty to hide it. Anything written here becomes public."
-    }
+    },
+    "language": "en",
+    "url": "https://clementtrt.github.io/"
   }
 }
