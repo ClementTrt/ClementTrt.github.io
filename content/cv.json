@@ -36,7 +36,7 @@
             "title": "",
             "place": "Team lead, team of five",
             "what": "",
-            "points": "Recruited the team: two developers, two artists and a communication lead\nLed the whole project: adventure game demo with a story level and an arena\nTook further our own low-level 3D engine, written with DirectX 12",
+            "points": "Recruited the team: two developers, two artists and a communication lead\nLed the whole project: adventure game demo with a story level and an arena\nTook further our own custom low-level 3D engine, written with DirectX 12",
             "not_in_pdf": false,
             "project": "the-armonizer"
           },
@@ -45,7 +45,7 @@
             "title": "",
             "place": "Team of three, three weeks",
             "what": "",
-            "points": "Slime game on our own DirectX 12 engine",
+            "points": "Slime game on our own custom DirectX 12 engine",
             "not_in_pdf": false,
             "project": "oozydventure"
           }
