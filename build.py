@@ -9,12 +9,16 @@ Mistakes in the content: an error stops the script before anything is written; a
 import html
 import http.client
 import json
+import os
 import re
 import shutil
 import sys
+import unicodedata
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+import cv_pdf
 
 # ===== SETTINGS =====
 HERE = Path(__file__).resolve().parent
@@ -46,7 +50,7 @@ REQUIRED = {   # fields the pages cannot do without
     "about": ["title", "body"],
     "interface": ["menu", "skip", "nav_home", "nav_projects", "nav_cv", "nav_about", "all_projects", "open_project",
                   "year", "role", "download_pdf", "no_media", "show", "enlarge", "previous", "next", "close",
-                  "context", "training_project", "not_found_title", "not_found_text", "home"],
+                  "context", "training_project", "process", "not_found_title", "not_found_text", "home"],
     "legal": ["title", "sections"],
 }
 LISTS = {"services": dict, "featured": str, "nodes": dict, "projects": dict, "tags": str, "body": str, "media": dict,
@@ -148,9 +152,13 @@ def check(data):
         for j, item in enumerate(s.get("items", []), 1):
             if item.get("project") and item["project"] not in shown:
                 warnings.append(f'cv, section {i}, line {j}: {missing(item["project"], slugs)}, so the line has no link.')
-    pdf = data["cv"].get("pdf")
-    if pdf and not has_file(pdf):
-        warnings.append(f'cv: the file assets/media/{pdf} does not exist.')
+    options = data.setdefault("cv_pdf", {})
+    if options.get("file") and not has_file(options["file"]):
+        warnings.append(f'cv_pdf: the file assets/media/{options["file"]} does not exist, so the PDF is made from the CV.')
+        options["file"] = ""
+    if options.get("color") and not re.fullmatch(r"#[0-9a-fA-F]{6}", options["color"]):
+        warnings.append(f'cv_pdf: the colour "{options["color"]}" is not understood (example: #5fe39a), so it is left out.')
+        options["color"] = ""
     if not data["site"].get("contact", {}).get("email") and not data["site"].get("contact", {}).get("linkedin"):
         warnings.append("site, contact: no email and no LinkedIn, so the contact button leads nowhere.")
 
@@ -162,9 +170,15 @@ def check(data):
     if (OUT / "assets").is_dir():
         for f in sorted((OUT / "assets").rglob("*")):
             rel = f.relative_to(OUT / "assets")
-            if f.is_file() and not (ASSETS / rel).exists() and not f.name.startswith(THUMB_PREFIX):
+            if f.is_file() and not (ASSETS / rel).exists() and not f.name.startswith(THUMB_PREFIX) and rel.as_posix() != "media/" + pdf_name(data["site"]):
                 warnings.append(f"docs/assets/{rel.as_posix()}: this file is no longer in assets/. The old copy stays in docs/ on this computer only, until you delete it.")
     return errors, warnings, placeholders
+
+
+def pdf_name(site):
+    """cv-first-last.pdf, from the name on the site."""
+    plain = unicodedata.normalize("NFKD", site["name"]).encode("ascii", "ignore").decode().lower()
+    return "-".join(["cv"] + re.findall(r"[a-z0-9]+", plain)) + ".pdf"
 
 
 def is_on(item, field):
@@ -582,7 +596,8 @@ def main():
                    f'<section class="wrap" style="padding-top:0"><div class="project-grid"><div>{viewer(p.get("media", []), root, p["title"])}'
                    f'<div class="prose" style="margin-top:34px">{body}</div></div>'
                    f'<aside class="facts"><dl><dt>{esc(UI["year"])}</dt><dd>{esc(p.get("year", ""))}</dd><dt>{esc(UI["role"])}</dt><dd>{esc(p.get("role", ""))}</dd>'
-                   + (f'<dt>{esc(UI["context"])}</dt><dd>{esc(UI["training_project"])}</dd>' if is_training(p) else "") + '</dl>'
+                   + (f'<dt>{esc(UI["context"])}</dt><dd>{esc(UI["training_project"])}</dd>' if is_training(p) else "")
+                   + (f'<dt>{esc(UI["process"])}</dt><dd>{esc(p["process"])}</dd>' if p.get("process") else "") + '</dl>'
                    f'{chips(p.get("tags", []))}</aside></div></section>')
         write(OUT / "projects" / p["slug"] / "index.html", page(tpl, site, root, f'{p["title"]} · {site["name"]}', content, "projects",
                                                               path=f'projects/{p["slug"]}/', description=p["summary"], media=p.get("media", [])))
@@ -601,7 +616,18 @@ def main():
     secs = "".join(f'<div class="cv-section"><h2>{esc(s["title"])}</h2>' +
                    "".join(f'<div class="cv-row"><span>{esc(i["when"])}</span><div>{cv_text(i)}</div></div>' for i in s["items"]) +
                    "</div>" for s in cv["sections"])
-    pdf = f'<p><a class="cta main" href="{media_url(cv["pdf"], root)}" download>{esc(UI["download_pdf"])}</a></p>' if cv.get("pdf") else ""
+    options, made, link = data["cv_pdf"], None, ""
+    if options.get("file"):
+        link = media_url(options["file"], root)
+    elif os.environ.get("CV_PDF") != "off":   # "off" only makes the tests faster
+        made, pages = cv_pdf.make(site, cv, options, by_slug, ASSETS / "fonts")
+        if made:
+            link = f"{root}assets/media/{pdf_name(site)}"
+            if pages > 1:
+                warnings.append(f"cv_pdf: the CV is too long for one page, so the PDF has {pages} pages.")
+        else:
+            warnings.append("cv_pdf: the PDF could not be made (is Chrome or Edge installed?), so its button is not shown.")
+    pdf = f'<p><a class="cta main" href="{link}" download>{esc(UI["download_pdf"])}</a></p>' if link else ""
     content = (f'<div class="wrap page-head"><h1>{esc(cv["title"])}</h1><p class="lead">{esc(cv["lead"])}{"<br>" + esc(cv["location"]) if cv.get("location") else ""}</p>{pdf}</div>'
                f'<section class="wrap" style="padding-top:0">{secs}</section>')
     write(OUT / "cv" / "index.html", page(tpl, site, root, f'{cv["title"]} · {site["name"]}', content, "cv",
@@ -641,12 +667,18 @@ def main():
 
     write(OUT / ".nojekyll", "")   # tells GitHub Pages not to run Jekyll
     unused = publish()
+    if made:
+        (OUT / "assets" / "media").mkdir(parents=True, exist_ok=True)
+        (OUT / "assets" / "media" / pdf_name(site)).write_bytes(made)
+        print(f"  wrote the CV as a PDF, pages: {pages}")
     print("Done.")
     if placeholders:
         print(f"\nStill a placeholder ({len(placeholders)}):\n" + "\n".join("  - " + p for p in placeholders))
     if unused:
         print(f"\nIn assets/media/ but on no page, so not published ({len(unused)}):\n" + "\n".join("  - " + n for n in unused))
     if warnings:
+        if os.environ.get("GITHUB_ACTIONS"):
+            print("".join(f"::warning::{w}\n" for w in warnings if w.startswith("cv_pdf")))
         print(f"\nWARNING, to check before publishing ({len(warnings)}):\n" + "\n".join("  - " + w for w in warnings))
 
 

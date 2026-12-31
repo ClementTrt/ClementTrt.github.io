@@ -15,7 +15,8 @@
             "points": [
               "In-game speakers controlled from a phone, made for a company, Earniverse",
               "Load-tested with 800 simulated phones on a packaged game",
-              "Fab release planned for early 2027"
+              "Fab release planned for early 2027",
+              "Designed, directed and tested by me, developed with AI assistance"
             ]
           },
           {
@@ -23,7 +24,8 @@
             "project": "co-op-prototype",
             "place": "Unreal Engine, Blueprints",
             "points": [
-              "Online co-op game in development: three animals, three abilities, built around teamwork"
+              "Online co-op game in development: three animals, three abilities, built around teamwork",
+              "Designed, directed and tested by me, developed with AI assistance"
             ]
           }
         ]
@@ -63,8 +65,8 @@
               "3D game engines with DirectX 12, including an ECS architecture",
               "Multithreaded simulation, with our own thread class and scheduler",
               "Client-server architecture over UDP for a multiplayer game",
-              "2D game engine and arcade games (brick breaker, shoot 'em up)",
-              "Saving, storing and loading data"
+              "2D game engine and arcade games, including a demo with a car museum in Lyon",
+              "File archive with compression, .obj and .fbx reader, local and online saves"
             ]
           },
           {
@@ -136,7 +138,6 @@
           }
         ]
       }
-    ],
-    "pdf": "/assets/media/cv-clement-touratier.pdf"
+    ]
   }
 }

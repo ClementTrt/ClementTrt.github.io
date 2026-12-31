@@ -21,6 +21,7 @@
     "training_project": "Student project",
     "not_found_title": "Page not found",
     "not_found_text": "This address does not exist, or the page has moved.",
-    "home": "Back to the home page"
+    "home": "Back to the home page",
+    "process": "How it was made"
   }
 }

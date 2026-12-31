@@ -93,6 +93,7 @@ collections:
               - {name: summary, label: Résumé, widget: text}
               - {name: tags, label: Étiquettes, label_singular: une étiquette, widget: list, required: false, field: {name: tag, label: Étiquette, widget: string}}
               - {name: role, label: Rôle, widget: string}
+              - {name: process, label: Comment il a été fait, widget: string, required: false, hint: "Facultatif : affiché dans le cadre à droite de la page du projet."}
               - {name: training, label: Projet de formation, widget: boolean, required: false, default: false, hint: "Coché : le projet est rangé dans le groupe des projets de formation, en bas de la page Projets."}
               - {name: body, label: Paragraphes, label_singular: un paragraphe, widget: list, required: false, field: {name: paragraph, label: Paragraphe, widget: text}}
               - name: media
@@ -162,6 +163,7 @@ collections:
                       - {name: place, label: Lieu ou précision, widget: string, required: false, hint: "En gris sous le titre : entreprise et ville, école, taille de l'équipe."}
                       - {name: what, label: Texte, widget: text, required: false}
                       - {name: points, label: Liste à puces, label_singular: une puce, widget: list, required: false, field: {name: point, label: Puce, widget: string}}
+                      - {name: not_in_pdf, label: Ne pas mettre dans le PDF, widget: boolean, required: false, default: false, hint: "La ligne reste sur le site."}
                       - name: project
                         label: Projet lié (facultatif)
                         widget: relation
@@ -172,7 +174,19 @@ collections:
                         search_fields: ["projects.*.title"]
                         required: false
                         hint: "Le titre de la ligne ouvre alors la page du projet."
-              - {name: pdf, label: CV en PDF, widget: file, accept: application/pdf, required: false, choose_url: false, hint: "Visible par tous : sans adresse ni téléphone."}
+
+      - name: cv-pdf
+        label: CV en PDF
+        file: content/cv-pdf.json
+        fields:
+          - name: cv_pdf
+            label: CV en PDF
+            widget: object
+            hint: "Le PDF est refait tout seul, environ deux minutes après chaque enregistrement ici ou dans « CV ». Les textes se changent dans « CV ». Il rétrécit si besoin pour tenir sur une page."
+            fields:
+              - {name: subtitle, label: Phrase sous votre nom, widget: string, required: false, hint: "Vide : votre métier, écrit dans « Nom et contact ». Vous pouvez l'adapter à une candidature."}
+              - {name: color, label: Couleur des titres, widget: color, required: false, default: "#5fe39a"}
+              - {name: file, label: Mon propre PDF, widget: file, accept: application/pdf, required: false, choose_url: false, hint: "Facultatif : il remplace alors le PDF automatique. Visible par tous : sans adresse ni téléphone."}
 
       - name: a-propos
         label: À propos
@@ -295,6 +309,7 @@ collections:
               - {name: next, label: "Image agrandie : suivante", widget: string}
               - {name: close, label: "Image agrandie : fermer", widget: string}
               - {name: context, label: Mot « contexte », widget: string}
+              - {name: process, label: Mots « comment il a été fait », widget: string}
               - {name: training_project, label: Mention « projet de formation », widget: string}
               - {name: not_found_title, label: "Page d'erreur : titre", widget: string}
               - {name: not_found_text, label: "Page d'erreur : texte", widget: text}

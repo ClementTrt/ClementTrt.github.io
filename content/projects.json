@@ -33,7 +33,8 @@
           "caption": "Gliding, climbing, and opening the way for each other",
           "poster": "/assets/media/coop-prototype.webp"
         }
-      ]
+      ],
+      "process": "Designed, directed and tested by me, developed with AI assistance."
     },
     {
       "title": "Connected Speaker",
@@ -71,7 +72,8 @@
           "src": "/assets/media/connected-speaker-multiplayer.webp",
           "caption": "Two players see the same speaker"
         }
-      ]
+      ],
+      "process": "Designed, directed and tested by me, developed with AI assistance."
     },
     {
       "title": "The ArmOnizer",
@@ -90,6 +92,7 @@
         "A first-person adventure game demo with two modes: a first story level, where you destroy parts of the scenery to move forward, and an arena with waves of enemies.",
         "I put together a team of five from different schools on my campus (two developers, two artists and a communication lead) and led the project for four months, from June to September 2025.",
         "The game runs on a low-level 3D engine written with DirectX 12, which we took further for this project, including loading 3D models.",
+        "In the original story, the hero has supernatural arms and learns to read magic runes that nobody knows how to make any more. We ran short of people, so the runes themselves are not in the demo, but the mechanics born from that idea are.",
         "It was my first long project as a lead. Coordinating code, art and communication taught me as much as the programming itself."
       ],
       "media": [
