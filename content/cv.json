@@ -12,21 +12,13 @@
             "when": "2026",
             "project": "connected-speaker",
             "place": "Unreal Engine plugin, C++",
-            "points": [
-              "In-game speakers controlled from a phone, made for a company, Earniverse",
-              "Load-tested with 800 simulated phones on a packaged game",
-              "Fab release planned for early 2027",
-              "Designed, directed and tested by me, developed with AI assistance"
-            ]
+            "points": "In-game speakers controlled from a phone, made for a company, Earniverse\nLoad-tested with 800 simulated phones on a packaged game\nFab release planned for early 2027\nDesigned, directed and tested by me, developed with AI assistance"
           },
           {
             "when": "2026",
             "project": "co-op-prototype",
             "place": "Unreal Engine, Blueprints",
-            "points": [
-              "Online co-op game in development: three animals, three abilities, built around teamwork",
-              "Designed, directed and tested by me, developed with AI assistance"
-            ]
+            "points": "Online co-op game in development: three animals, three abilities, built around teamwork\nDesigned, directed and tested by me, developed with AI assistance"
           }
         ]
       },
@@ -37,19 +29,13 @@
             "when": "June – Sept. 2025",
             "project": "the-armonizer",
             "place": "Team lead, team of five",
-            "points": [
-              "Recruited the team: two developers, two artists and a communication lead",
-              "Led the whole project: adventure game demo with a story level and an arena",
-              "Took further our own low-level 3D engine, written with DirectX 12"
-            ]
+            "points": "Recruited the team: two developers, two artists and a communication lead\nLed the whole project: adventure game demo with a story level and an arena\nTook further our own low-level 3D engine, written with DirectX 12"
           },
           {
             "when": "April 2025",
             "project": "oozydventure",
             "place": "Team of three, three weeks",
-            "points": [
-              "Slime game on our own DirectX 12 engine"
-            ]
+            "points": "Slime game on our own DirectX 12 engine"
           }
         ]
       },
@@ -60,22 +46,13 @@
             "when": "2024 – 2026",
             "title": "Bachelor's degree in software development, game engine specialisation",
             "place": "Gaming Campus, Lyon",
-            "points": [
-              "Team projects in C++, with two to four people",
-              "3D game engines with DirectX 12, including an ECS architecture",
-              "Multithreaded simulation, with our own thread class and scheduler",
-              "Client-server architecture over UDP for a multiplayer game",
-              "2D game engine and arcade games, including a demo with a car museum in Lyon",
-              "File archive with compression, .obj and .fbx reader, local and online saves"
-            ]
+            "points": "Team projects in C++, with two to four people\n3D game engines with DirectX 12, including an ECS architecture\nMultithreaded simulation, with our own thread class and scheduler\nClient-server architecture over UDP for a multiplayer game\n2D game engine and arcade games, including a demo with a car museum in Lyon\nFile archive with compression, .obj and .fbx reader, local and online saves"
           },
           {
             "when": "2020 – 2023",
             "title": "General engineering degree, work-study",
             "place": "CESI, Rouen",
-            "points": [
-              "Team projects, with four to six people"
-            ]
+            "points": "Team projects, with four to six people"
           }
         ]
       },
@@ -86,19 +63,13 @@
             "when": "2020 – 2023",
             "title": "Project engineer (work-study), nuclear ventilation",
             "place": "ECIA, Cherbourg",
-            "points": [
-              "Project organisation and management",
-              "Sizing of nuclear air-handling systems",
-              "Technical notes and operating procedures"
-            ]
+            "points": "Project organisation and management\nSizing of nuclear air-handling systems\nTechnical notes and operating procedures"
           },
           {
             "when": "Late 2022",
             "title": "Engineering internship",
             "place": "University of Nevada, Reno, with the US Agricultural Research Service",
-            "points": [
-              "Four months of research on the environmental impact of wildfires"
-            ]
+            "points": "Four months of research on the environmental impact of wildfires"
           }
         ]
       },

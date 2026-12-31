@@ -95,7 +95,7 @@ collections:
               - {name: role, label: Rôle, widget: string}
               - {name: process, label: Comment il a été fait, widget: string, required: false, hint: "Facultatif : affiché dans le cadre à droite de la page du projet."}
               - {name: training, label: Projet de formation, widget: boolean, required: false, default: false, hint: "Coché : le projet est rangé dans le groupe des projets de formation, en bas de la page Projets."}
-              - {name: body, label: Paragraphes, label_singular: un paragraphe, widget: list, required: false, field: {name: paragraph, label: Paragraphe, widget: text}}
+              - {name: body, label: Texte de la page, widget: text, required: false, hint: "Entrée : nouveau paragraphe. Les lignes vides ne comptent pas."}
               - name: media
                 label: Images et vidéos
                 label_singular: une image ou une vidéo
@@ -156,13 +156,13 @@ collections:
                     label_singular: une ligne
                     widget: list
                     collapsed: true
-                    summary: "{{when}} {{title}}"
+                    summary: "{{when}} {{title}} {{project}}"
                     fields:
                       - {name: when, label: Période ou nom, widget: string}
                       - {name: title, label: Titre, widget: string, required: false, hint: "En gras : le poste ou le diplôme. Vide pour un projet lié : son titre s'affiche tout seul."}
                       - {name: place, label: Lieu ou précision, widget: string, required: false, hint: "En gris sous le titre : entreprise et ville, école, taille de l'équipe."}
                       - {name: what, label: Texte, widget: text, required: false}
-                      - {name: points, label: Liste à puces, label_singular: une puce, widget: list, required: false, field: {name: point, label: Puce, widget: string}}
+                      - {name: points, label: Liste à puces, widget: text, required: false, hint: "Une puce par ligne : appuyez sur Entrée pour la suivante."}
                       - {name: not_in_pdf, label: Ne pas mettre dans le PDF, widget: boolean, required: false, default: false, hint: "La ligne reste sur le site."}
                       - name: project
                         label: Projet lié (facultatif)
@@ -198,7 +198,7 @@ collections:
             fields:
               - {name: title, label: Titre, widget: string}
               - {name: description, label: Description pour Google, widget: text}
-              - {name: body, label: Paragraphes, label_singular: un paragraphe, widget: list, field: {name: paragraph, label: Paragraphe, widget: text}}
+              - {name: body, label: Texte de la page, widget: text, hint: "Entrée : nouveau paragraphe. Les lignes vides ne comptent pas."}
 
       - name: graphes
         label: Graphes
@@ -212,6 +212,7 @@ collections:
                 label: Graphe de l'accueil (projets)
                 widget: object
                 fields:
+                  - &cadre {name: comment, label: Titre du cadre, widget: string, required: false}
                   - &noeuds
                     name: nodes
                     label: Nœuds
@@ -242,6 +243,7 @@ collections:
                 label: Graphe de la page À propos (parcours)
                 widget: object
                 fields:
+                  - *cadre
                   - *noeuds
 
       - name: contact
@@ -283,7 +285,7 @@ collections:
                 summary: "{{title}}"
                 fields:
                   - {name: title, label: Titre, widget: string}
-                  - {name: body, label: Lignes, label_singular: une ligne, widget: list, field: {name: paragraph, label: Ligne, widget: text}}
+                  - {name: body, label: Texte, widget: text, hint: "Entrée : nouvelle ligne."}
 
       - name: interface
         label: Menu et boutons

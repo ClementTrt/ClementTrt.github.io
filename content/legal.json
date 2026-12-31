@@ -6,28 +6,15 @@
     "sections": [
       {
         "title": "Publisher",
-        "body": [
-          "[to complete] First name, last name, EI (sole trader, France)",
-          "Address: [to complete]",
-          "Phone: [to complete]",
-          "Email: ct.devpro@gmail.com",
-          "SIRET: [to complete]",
-          "Responsible for publication: [to complete]"
-        ]
+        "body": "[to complete] First name, last name, EI (sole trader, France)\n\nAddress: [to complete]\n\nPhone: [to complete]\n\nEmail: ct.devpro@gmail.com\n\nSIRET: [to complete]\n\nResponsible for publication: [to complete]"
       },
       {
         "title": "Hosting",
-        "body": [
-          "GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States",
-          "Phone: +1 877 448 4820"
-        ]
+        "body": "GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States\n\nPhone: +1 877 448 4820"
       },
       {
         "title": "Personal data",
-        "body": [
-          "This site has no form, no audience measurement and no advertising. If you write to me, your message is only used to answer you.",
-          "GitHub, which hosts the site, may record visitors' IP addresses for security purposes."
-        ]
+        "body": "This site has no form, no audience measurement and no advertising. If you write to me, your message is only used to answer you.\n\nGitHub, which hosts the site, may record visitors' IP addresses for security purposes."
       }
     ]
   }

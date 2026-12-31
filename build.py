@@ -282,6 +282,10 @@ def clean(value):
         return str(value)
     if isinstance(value, dict):
         value = {k: clean(v) for k, v in value.items() if v is not None}
+        for field in ("body", "points"):   # one paragraph or bullet per line; a dash typed at the start of a bullet is not needed
+            if isinstance(value.get(field), str):
+                lines = [t.strip() for t in value[field].splitlines()]
+                value[field] = [t for t in (re.sub(r"^[-•*]\s+", "", t) if field == "points" else t for t in lines) if t]
         if "training" in value:
             value["training"] = str(value["training"]).strip().capitalize()   # true, "true" and "True" all count
         if value.get("type") == "youtube":
