@@ -161,6 +161,8 @@ figcaption{font-family:var(--font-code);font-size:12px;color:var(--muted);paddin
 .facts dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;font-size:14px;margin-bottom:18px}
 .facts dt{font-family:var(--font-code);color:var(--muted);font-size:12px;padding-top:2px}
 .prose p{color:#cdd3df;font-size:17px;line-height:1.7;margin-bottom:16px;max-width:720px}
+.legal h2{font-size:24px;letter-spacing:-.3px;margin:34px 0 12px}
+.legal h2:first-child{margin-top:0}
 .back{display:inline-block;margin-bottom:20px;font-family:var(--font-code);font-size:13px;color:var(--muted);text-decoration:none}
 .back:hover{color:var(--text)}
 

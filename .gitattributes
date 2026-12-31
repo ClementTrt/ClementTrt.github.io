@@ -8,3 +8,4 @@
 *.pdf binary
 # The editor: kept exactly as published
 admin/cms/** -text
+admin/libs/** -text

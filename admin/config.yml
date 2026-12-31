@@ -13,10 +13,8 @@ slug: {encoding: ascii, clean_accents: true}
 media_libraries:
   default:
     config:
-      max_file_size: 10000000   # 10 MB, as MAX_MEDIA_MB in build.py
-      slugify_filename: true
-      transformations:
-        raster_image: {format: webp, quality: 85, width: 2048}
+      max_file_size: 50000000   # 50 MB, as MAX_MEDIA_MB in build.py
+      slugify_filename: true    # pictures are made lighter, or not, as chosen: see aide.js
 
 collections:
   - name: contenu
@@ -85,6 +83,7 @@ collections:
             hint: "Un projet ajouté a sa propre page. Pour le montrer sur l'accueil, ajoutez-le ensuite dans « Accueil ». Avant de supprimer un projet, retirez-le d'abord de « Accueil ». Supprimé par erreur ? Cliquez sur « Restaurer » avant d'enregistrer."
             fields:
               - {name: title, label: Titre, widget: string}
+              - {name: show, label: Afficher sur le site, widget: boolean, required: false, default: true, hint: "Désactivé : le projet est gardé ici, mais il n'est plus sur le site. Il reste lisible dans le dépôt public."}
               - name: slug
                 label: Adresse de la page
                 widget: string
@@ -108,12 +107,14 @@ collections:
                     widget: object
                     fields:
                       - {name: src, label: Image, widget: image, choose_url: false}
+                      - {name: framing, label: Cadrage, widget: cadrage, required: false}
                       - {name: caption, label: Légende, widget: string}
                   - name: loop
                     label: Courte vidéo
                     widget: object
                     fields:
-                      - {name: src, label: Vidéo, widget: file, accept: video/mp4, choose_url: false, hint: "Vidéo MP4 de 10 Mo au plus, jouée en boucle et sans son."}
+                      - {name: src, label: Vidéo, widget: file, accept: "video/*", choose_url: false, hint: "Une version allégée est proposée. La vidéo est jouée en boucle et sans son : pour une vidéo longue ou avec du son, préférez YouTube."}
+                      - {name: framing, label: Cadrage, widget: cadrage, required: false}
                       - {name: poster, label: Image fixe de la vidéo, widget: image, choose_url: false, required: false, hint: "Conseillée : elle s'affiche sur la carte et avant la lecture. La vidéo n'est alors chargée que si le visiteur la regarde."}
                       - {name: caption, label: Légende, widget: string}
                   - name: youtube
@@ -237,12 +238,34 @@ collections:
               - {name: logo, label: Texte à côté du logo, widget: string}
               - {name: role, label: Métier, widget: string}
               - {name: description, label: Description pour Google, widget: text}
+              - {name: google_verification, label: Code de vérification Google, widget: string, required: false, hint: "Facultatif : la balise donnée par Google Search Console, méthode « Balise HTML »."}
               - name: contact
                 label: Contact (visible par tous)
                 widget: object
                 fields:
                   - {name: email, label: E-mail, widget: string, required: false}
                   - {name: linkedin, label: Lien LinkedIn, widget: string, required: false, pattern: ['^https://', "Le lien doit commencer par https:// : copiez-le depuis la barre d'adresse du navigateur."]}
+
+      - name: mentions-legales
+        label: Mentions légales
+        file: content/legal.json
+        fields:
+          - name: legal
+            label: Mentions légales
+            widget: object
+            fields:
+              - {name: show, label: Afficher sur le site, widget: boolean, required: false, default: false, hint: "À activer une fois tout rempli. Tant qu'il reste « [to complete] », la page n'est pas publiée. Attention : ce qui est enregistré ici est aussitôt lisible dans le dépôt public."}
+              - {name: title, label: Titre, widget: string}
+              - {name: description, label: Description pour Google, widget: text, required: false}
+              - name: sections
+                label: Rubriques
+                label_singular: une rubrique
+                widget: list
+                collapsed: true
+                summary: "{{title}}"
+                fields:
+                  - {name: title, label: Titre, widget: string}
+                  - {name: body, label: Lignes, label_singular: une ligne, widget: list, field: {name: paragraph, label: Ligne, widget: text}}
 
       - name: interface
         label: Menu et boutons

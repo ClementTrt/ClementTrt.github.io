@@ -10,6 +10,20 @@
 </head>
 <body>
 <!-- Sveltia CMS 5.15.1 (MIT). -->
+<!-- Small programs that the editor would otherwise load from unpkg.com: kept here (libs/), as published on npm -->
+<script type="importmap">{"imports": {
+"https://unpkg.com/@sindresorhus/transliterate@3.1.0/index.js": "./libs/transliterate/index.js",
+"https://unpkg.com/@discourse/heic@1.0.0/index.js": "./libs/heic/index.js",
+"https://unpkg.com/@jsquash/webp@1.5.0/encode.js?module": "./libs/webp/encode.js",
+"https://unpkg.com/exifr@7.1.3/dist/lite.esm.mjs": "./libs/exifr/dist/lite.esm.js",
+"https://unpkg.com/immutable@5.2.1/dist/immutable.es.js": "./libs/immutable/dist/immutable.es.js",
+"wasm-feature-detect": "./libs/wasm-feature-detect/dist/esm/index.js"
+}}</script>
+<!-- Lighter version of the pictures and videos -->
+<script src="video.js"></script>
+<script src="aide.js"></script>
 <script src="cms/sveltia-cms.js"></script>
+<!-- The "framing" field, with its preview -->
+<script src="cadrage.js"></script>
 </body>
 </html>

@@ -151,7 +151,7 @@
     var go = function (i) {
       at = (i + big.length) % big.length;
       var from = big[at].querySelector(".media img, .media video"), copy = from.cloneNode(true), name = big[at].dataset.name;
-      copy.removeAttribute("loading");
+      copy.removeAttribute("loading"); copy.removeAttribute("style");   /* enlarged: the whole picture, not its framing */
       if (copy.tagName === "VIDEO") copy.muted = true;
       else copy.style.maxWidth = from.naturalWidth ? from.naturalWidth * 2 + "px" : "";   /* a small image is not blown up */
       stage.replaceChildren(copy); play(copy.tagName === "VIDEO" ? copy : null);

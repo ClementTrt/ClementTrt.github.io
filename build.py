@@ -29,7 +29,10 @@ YOUTUBE_THUMBS = ["https://i.ytimg.com/vi/{id}/maxresdefault.jpg", "https://i.yt
 THUMB_PREFIX = "youtube-"   # the thumbnails saved in docs/assets/media/ start with this
 NODE_KINDS = ["event", "func", "tool", "return"]   # kinds of nodes (their colours are in site.css)
 MEDIA_PATH = "/assets/media/"   # the online editor writes this before a media file's name
-MAX_MEDIA_MB = 10   # a heavier image or loop gives a warning
+MAX_MEDIA_MB = 50   # a heavier image or loop gives a warning; the same limit is in admin/config.yml and admin/aide.js
+SHARE = "assets/share/"   # JPEG pictures for links shared on LinkedIn, Discord...: default.jpg, and <name of a media file>.jpg
+SHARE_SIZE = (1200, 630)   # size of the pictures in that folder
+TO_FILL = "[to complete]"   # the legal page stays hidden while it contains this
 # ====================
 
 
@@ -44,12 +47,14 @@ REQUIRED = {   # fields the pages cannot do without
     "interface": ["menu", "skip", "nav_home", "nav_projects", "nav_cv", "nav_about", "all_projects", "open_project",
                   "year", "role", "download_pdf", "no_media", "show", "enlarge", "previous", "next", "close",
                   "context", "training_project", "not_found_title", "not_found_text", "home"],
+    "legal": ["title", "sections"],
 }
 LISTS = {"services": dict, "featured": str, "nodes": dict, "projects": dict, "tags": str, "body": str, "media": dict,
          "sections": dict, "items": dict}   # these fields must be lists, and of what
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 USED_MEDIA = set()   # the files of assets/media/ that a page shows, filled by media_url(): only these are published
 PAGES = []   # the finished pages, kept in memory until every one of them is ready
+ADDRESSES = []   # the public address of each page, for sitemap.xml
 UI = {}   # the words of the menu and buttons (content/interface.json), filled by main()
 
 
@@ -80,7 +85,19 @@ def check(data):
             need(item, ["when", "what"], f"cv, section {i}, line {j}")
 
     fix_contact(data["site"].get("contact", {}), warnings)
-    slugs = []
+    for i, s in enumerate(data["legal"].get("sections", []), 1):
+        need(s, ["title", "body"], f"legal, section {i}")
+    if is_on(data["legal"], "show") and TO_FILL in json.dumps(data["legal"]):
+        warnings.append(f'legal: the page still contains "{TO_FILL}", so it stays hidden.')
+        data["legal"]["show"] = "False"
+    code = data["site"].get("google_verification", "")
+    if code:   # the code alone, or the whole tag that Google gives
+        found = re.search(r'content=["\']([\w-]+)["\']', code) or re.fullmatch(r"\s*([\w-]{20,})\s*", code)
+        data["site"]["google_verification"] = found.group(1) if found else ""
+        if not found:
+            warnings.append("site: the verification code for Google is not understood, so it is left out.")
+
+    slugs, shown = [], []   # shown: the projects that visitors can see
     for i, p in enumerate(data["projects"], 1):
         where = f'project {i} ("{p.get("title", "no title")}")'
         need(p, ["slug", "title", "summary"], where)
@@ -96,14 +113,17 @@ def check(data):
             warnings.append(f'{where}: the slug "{slug}" is already used by another project, so this one becomes "{slug}-{n}".')
             p["slug"] = slug = f"{slug}-{n}"
         slugs.append(slug)
+        if not is_on(p, "show"):
+            continue   # hidden: nothing is missing on the site
+        shown.append(slug)
         if p.get("training", "False") not in ("True", "False"):
             warnings.append(f'{where}: "training" must be true or false, so the project is not put with the training projects.')
         for j, m in enumerate(p.get("media", []), 1):
             check_media(m, f"{where}, media {j}", warnings, placeholders)
 
     for slug in data["home"].get("featured", []):
-        if slug not in slugs:
-            warnings.append(f'home, featured: no project has the slug "{slug}", so its card is not shown.')
+        if slug not in shown:
+            warnings.append(f'home, featured: {missing(slug, slugs)}, so its card is not shown.')
     for name, graph in data["graphs"].items():
         if name.startswith("_"):
             continue
@@ -116,16 +136,16 @@ def check(data):
             need(n, ["kind", "icon", "title", "badge", "text"], where)
             if n.get("kind") not in NODE_KINDS:
                 warnings.append(f'{where}: unknown kind "{n.get("kind")}" (use {", ".join(NODE_KINDS)}).')
-            if n.get("project") and n["project"] not in slugs:
-                warnings.append(f'{where}: no project has the slug "{n["project"]}", so the node has no link.')
+            if n.get("project") and n["project"] not in shown:
+                warnings.append(f'{where}: {missing(n["project"], slugs)}, so the node has no link.')
     for part in ("home", "about"):
         name = data[part].get("graph")
         if name and (name.startswith("_") or name not in data["graphs"]):
             warnings.append(f'{part}: there is no graph called "{name}", so none is shown.')
     for i, s in enumerate(data["cv"].get("sections", []), 1):
         for j, item in enumerate(s.get("items", []), 1):
-            if item.get("project") and item["project"] not in slugs:
-                warnings.append(f'cv, section {i}, line {j}: no project has the slug "{item["project"]}", so the line has no link.')
+            if item.get("project") and item["project"] not in shown:
+                warnings.append(f'cv, section {i}, line {j}: {missing(item["project"], slugs)}, so the line has no link.')
     pdf = data["cv"].get("pdf")
     if pdf and not has_file(pdf):
         warnings.append(f'cv: the file assets/media/{pdf} does not exist.')
@@ -135,7 +155,7 @@ def check(data):
     # Files still in docs/ on this computer although nothing makes them any more (GitHub starts from an empty docs/)
     if (OUT / "projects").is_dir():
         for d in sorted((OUT / "projects").iterdir()):
-            if d.is_dir() and d.name not in slugs:
+            if d.is_dir() and d.name not in shown and (d / "index.html").exists():
                 warnings.append(f"docs/projects/{d.name}: this page is no longer in the content. The old copy stays in docs/ on this computer only, until you delete it.")
     if (OUT / "assets").is_dir():
         for f in sorted((OUT / "assets").rglob("*")):
@@ -143,6 +163,15 @@ def check(data):
             if f.is_file() and not (ASSETS / rel).exists() and not f.name.startswith(THUMB_PREFIX):
                 warnings.append(f"docs/assets/{rel.as_posix()}: this file is no longer in assets/. The old copy stays in docs/ on this computer only, until you delete it.")
     return errors, warnings, placeholders
+
+
+def is_on(item, field):
+    """A switch of the editor (true or false, turned into a text by clean()). Without it: on."""
+    return str(item.get(field, "True")).strip().capitalize() != "False"
+
+
+def missing(slug, slugs):
+    return f'the project "{slug}" is hidden' if slug in slugs else f'no project has the slug "{slug}"'
 
 
 def check_shape(value, where, errors):
@@ -201,6 +230,8 @@ def check_media(m, where, warnings, placeholders):
         size = (ASSETS / "media" / src).stat().st_size / 1e6
         if size > MAX_MEDIA_MB:
             warnings.append(f"{where}: {src} weighs {size:.0f} MB (advised: {MAX_MEDIA_MB} MB at most). Shrink it, or put long videos on YouTube.")
+    if m.get("framing") and frame_style(m["framing"]) is None:
+        warnings.append(f'{where}: the framing "{m["framing"]}" is not understood, so the picture is centred.')
     if m.get("poster") and not has_file(m["poster"]):
         warnings.append(f'{where}: the poster assets/media/{m["poster"]} does not exist (check the spelling and the capitals).')
         del m["poster"]
@@ -257,18 +288,38 @@ def media_url(name, root):
     return f"{root}assets/media/{esc(urllib.parse.quote(name))}"
 
 
+def frame_style(framing, zoom=True):
+    """What stays visible when a picture is cut: "30 60 140" = 30 % across, 60 % down, zoom 140 % (written by admin/cadrage.js).
+    None if it is not understood."""
+    if not re.fullmatch(r"\d{1,3} \d{1,3} \d{3}", framing):
+        return None
+    x, y, z = map(int, framing.split())
+    if x > 100 or y > 100 or not 100 <= z <= 300:
+        return None
+    style = "" if (x, y) == (50, 50) else f"object-position:{x}% {y}%"
+    if zoom and z > 100:
+        style += (";" if style else "") + f"transform:scale({z / 100:g});transform-origin:{x}% {y}%"
+    return style
+
+
+def framed(item):
+    """The style attribute of a picture. No zoom on a video: it would push its buttons out of the frame."""
+    style = frame_style(item.get("framing", ""), item.get("type") != "loop")
+    return f' style="{style}"' if style else ""
+
+
 def media_html(item, root, extra_class=""):
     kind = item.get("type", "placeholder")
     cap = esc(item.get("caption", ""))
     src = item.get("src", "")
     cls = ("media " + extra_class).strip()
     if kind == "image" and src:
-        return f'<div class="{cls}"><img src="{media_url(src, root)}" alt="{cap}" loading="lazy"></div>'
+        return f'<div class="{cls}"><img src="{media_url(src, root)}" alt="{cap}"{framed(item)} loading="lazy"></div>'
     if kind == "loop" and src:
         # Never loaded nor played on its own: site.js starts it when it can be seen (project page) or pointed at (card)
         poster = f'poster="{media_url(item["poster"], root)}" preload="none"' if item.get("poster") else 'preload="metadata"'
         return (f'<div class="{cls}"><video src="{media_url(src, root)}" {poster} muted loop playsinline '
-                f'aria-label="{cap}"></video></div>')
+                f'aria-label="{cap}"{framed(item)}></video></div>')
     if kind == "youtube" and VIDEO_ID.fullmatch(src):
         return (f'<div class="{cls}"><iframe src="{YOUTUBE_HOST}{esc(src)}" title="{cap}" loading="lazy" '
                 f'allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" '
@@ -326,11 +377,11 @@ def viewer(media, root, title):
         figures += f'<figure{" class=on" if i == 0 else ""} data-name="{name}"><div class="frame">{shown}{zoom}</div>{text}</figure>'
         small = still(m)
         if small.get("type") == "image" and small.get("src"):
-            picture = f'<img src="{media_url(small["src"], root)}" alt="">'
+            picture = f'<img src="{media_url(small["src"], root)}" alt=""{framed(small)}>'
         elif small.get("type") == "loop" and small.get("poster"):
-            picture = f'<img src="{media_url(small["poster"], root)}" alt="">'
+            picture = f'<img src="{media_url(small["poster"], root)}" alt=""{framed(small)}>'
         elif small.get("type") == "loop" and small.get("src"):
-            picture = f'<video src="{media_url(small["src"], root)}" muted playsinline preload="metadata"></video>'
+            picture = f'<video src="{media_url(small["src"], root)}" muted playsinline preload="metadata"{framed(small)}></video>'
         else:
             picture = ""
         play = '<b aria-hidden="true">▶</b>' if kind in ("loop", "youtube") else ""
@@ -392,7 +443,7 @@ def graph_html(graph, projects, root):
         if project and project.get("media"):
             m = still(project["media"][0])
             if m.get("type") == "image" and m.get("src"):
-                prev = f'<div class="prev"><img src="{media_url(m["src"], root)}" alt=""></div>'
+                prev = f'<div class="prev"><div class="media"><img src="{media_url(m["src"], root)}" alt=""{framed(m)}></div></div>'
             elif m.get("type") == "loop" and m.get("src"):
                 prev = f'<div class="prev">{media_html(m, root)}</div>'
         link = f'<a class="open" href="{href}" aria-label="{esc(UI["open_project"])}: {esc(project["title"])}">{esc(UI["open_project"])} →</a>' if project else ""
@@ -405,7 +456,20 @@ def graph_html(graph, projects, root):
     return '<div class="graph" id="graph">' + "".join(parts) + "</div>"
 
 
-def page(tpl, site, root, title, content, current, body_class="", path="", description=""):
+def share_html(site, media):
+    """The picture shown when a link to the page is shared. JPEG first: not every network reads WebP."""
+    base = site["url"].rstrip("/") + "/"
+    m = still(media[0]) if media else {}
+    name = m.get("src") if m.get("type") == "image" else m.get("poster")
+    ready = f"{SHARE}{Path(name).stem}.jpg" if name else ""
+    if name and not (HERE / ready).exists():
+        return f'<meta property="og:image" content="{media_url(name, base)}">'
+    width, height = SHARE_SIZE
+    return (f'<meta property="og:image" content="{esc(base + (ready or SHARE + "default.jpg"))}">\n'
+            f'<meta property="og:image:width" content="{width}">\n<meta property="og:image:height" content="{height}">')
+
+
+def page(tpl, site, root, title, content, current, body_class="", path="", description="", media=()):
     nav_items = [("home", UI["nav_home"], "index.html"), ("projects", UI["nav_projects"], "projects/index.html"),
                  ("cv", UI["nav_cv"], "cv/index.html"), ("about", UI["nav_about"], "about/index.html")]
     on = ' class="on" aria-current="page"'
@@ -416,7 +480,13 @@ def page(tpl, site, root, title, content, current, body_class="", path="", descr
         contact.append(f'<a href="mailto:{esc(site["contact"]["email"])}">{esc(site["contact"]["email"])}</a>')
     if site["contact"].get("linkedin"):
         contact.append(f'<a href="{esc(site["contact"]["linkedin"])}" rel="me noopener">LinkedIn</a>')
-    values = {"lang": site.get("language", "en"), "title": esc(title), "description": esc(description or site["description"]),
+    if is_on(site, "legal_shown"):
+        contact.append(f'<a href="{root}legal/index.html">{esc(site["legal_title"])}</a>')
+    head = share_html(site, media)
+    if current == "home" and site.get("google_verification"):
+        head += f'\n<meta name="google-site-verification" content="{esc(site["google_verification"])}">'
+    ADDRESSES.append(site["url"].rstrip("/") + "/" + path)
+    values = {"head": head, "lang": site.get("language", "en"), "title": esc(title), "description": esc(description or site["description"]),
               "url": esc(site["url"].rstrip("/") + "/" + path),
               "root": root, "body_class": body_class, "logo": esc(site["logo"]), "nav": nav, "content": content,
               "name": esc(site["name"]), "role": esc(site["role"]), "contact": "".join(contact),
@@ -449,7 +519,10 @@ def publish():
         elif f.is_file() and not f.name.startswith("."):
             unused.append(name)
     if EDITOR.is_dir():
-        shutil.copytree(EDITOR, OUT / "admin", dirs_exist_ok=True)
+        shutil.copytree(EDITOR, OUT / "admin", dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.map"))   # .map: only to debug the editor
+    # The same icon at the address that search engines and old browsers ask for
+    icon = (ASSETS / "icon" / "icon-192.png").read_bytes()
+    (OUT / "favicon.ico").write_bytes(b"\0\0\1\0\1\0" + bytes([192, 192, 0, 0, 1, 0, 32, 0]) + len(icon).to_bytes(4, "little") + (22).to_bytes(4, "little") + icon)
     return unused
 
 
@@ -462,7 +535,9 @@ def main():
         sys.exit("ERROR in the content (folder content/):\n" + "\n".join("  - " + e for e in errors) + "\nNothing was written.")
     UI.update(data["interface"])
     tpl = TEMPLATE.read_text(encoding="utf-8")
-    site, home, projects = data["site"], data["home"], data["projects"]
+    site, home, legal = data["site"], data["home"], data["legal"]
+    projects = [p for p in data["projects"] if is_on(p, "show")]
+    site["legal_shown"], site["legal_title"] = str(is_on(legal, "show")), legal["title"]
     by_slug = {p["slug"]: p for p in projects}
     print("Building into", OUT)
     add_thumbnails(projects, warnings)
@@ -508,7 +583,7 @@ def main():
                    + (f'<dt>{esc(UI["context"])}</dt><dd>{esc(UI["training_project"])}</dd>' if is_training(p) else "") + '</dl>'
                    f'{chips(p.get("tags", []))}</aside></div></section>')
         write(OUT / "projects" / p["slug"] / "index.html", page(tpl, site, root, f'{p["title"]} · {site["name"]}', content, "projects",
-                                                              path=f'projects/{p["slug"]}/', description=p["summary"]))
+                                                              path=f'projects/{p["slug"]}/', description=p["summary"], media=p.get("media", [])))
 
     # CV
     root = "../"
@@ -535,6 +610,22 @@ def main():
                f'{graph_html(data["graphs"].get(ab.get("graph")), projects, root)}</section>')
     write(OUT / "about" / "index.html", page(tpl, site, root, f'{ab["title"]} · {site["name"]}', content, "about",
                                             path="about/", description=ab.get("description", "")))
+
+    # Legal notice (hidden until its switch is on in the editor)
+    if is_on(legal, "show"):
+        parts = "".join(f'<h2>{esc(s["title"])}</h2>' + "".join(f"<p>{esc(t)}</p>" for t in s["body"]) for s in legal["sections"])
+        content = (f'<div class="wrap page-head"><h1>{esc(legal["title"])}</h1></div>'
+                   f'<section class="wrap" style="padding-top:0"><div class="prose legal">{parts}</div></section>')
+        write(OUT / "legal" / "index.html", page(tpl, site, root, f'{legal["title"]} · {site["name"]}', content, "",
+                                                path="legal/", description=legal.get("description", "")))
+    elif (OUT / "legal" / "index.html").exists():
+        warnings.append("docs/legal: this page is now hidden. The old copy stays in docs/ on this computer only, until you delete it.")
+
+    # For search engines: the list of the pages, and where to find it
+    base = site["url"].rstrip("/") + "/"
+    write(OUT / "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+          + "".join(f"<url><loc>{esc(a)}</loc></url>\n" for a in ADDRESSES) + "</urlset>\n")
+    write(OUT / "robots.txt", f"User-agent: *\nDisallow:\n\nSitemap: {base}sitemap.xml\n")
 
     # Page shown by GitHub Pages for an address that does not exist, at any depth: its links start from the site's own address
     root = urllib.parse.urlsplit(site["url"]).path.rstrip("/") + "/"
