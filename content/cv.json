@@ -10,15 +10,21 @@
         "items": [
           {
             "when": "2026",
-            "project": "connected-speaker",
+            "title": "",
             "place": "Unreal Engine plugin, C++",
-            "points": "In-game speakers controlled from a phone, made for a company, Earniverse\nLoad-tested with 800 simulated phones on a packaged game\nFab release planned for early 2027\nDesigned, directed and tested by me, developed with AI assistance"
+            "what": "",
+            "points": "In-game speakers controlled from a phone, made for a company, Earniverse\nFab release planned for early 2027\nDesigned, directed and tested by me, developed with AI assistance",
+            "not_in_pdf": false,
+            "project": "connected-speaker"
           },
           {
             "when": "2026",
-            "project": "co-op-prototype",
+            "title": "",
             "place": "Unreal Engine, Blueprints",
-            "points": "Online co-op game in development: three animals, three abilities, built around teamwork\nDesigned, directed and tested by me, developed with AI assistance"
+            "what": "",
+            "points": "Online co-op game in development: three animals, three abilities, built around teamwork\nDesigned, directed and tested by me, developed with AI assistance",
+            "not_in_pdf": false,
+            "project": "co-op-prototype"
           }
         ]
       },
@@ -27,15 +33,21 @@
         "items": [
           {
             "when": "June – Sept. 2025",
-            "project": "the-armonizer",
+            "title": "",
             "place": "Team lead, team of five",
-            "points": "Recruited the team: two developers, two artists and a communication lead\nLed the whole project: adventure game demo with a story level and an arena\nTook further our own low-level 3D engine, written with DirectX 12"
+            "what": "",
+            "points": "Recruited the team: two developers, two artists and a communication lead\nLed the whole project: adventure game demo with a story level and an arena\nTook further our own low-level 3D engine, written with DirectX 12",
+            "not_in_pdf": false,
+            "project": "the-armonizer"
           },
           {
             "when": "April 2025",
-            "project": "oozydventure",
+            "title": "",
             "place": "Team of three, three weeks",
-            "points": "Slime game on our own DirectX 12 engine"
+            "what": "",
+            "points": "Slime game on our own DirectX 12 engine",
+            "not_in_pdf": false,
+            "project": "oozydventure"
           }
         ]
       },
@@ -46,13 +58,19 @@
             "when": "2024 – 2026",
             "title": "Bachelor's degree in software development, game engine specialisation",
             "place": "Gaming Campus, Lyon",
-            "points": "Team projects in C++, with two to four people\n3D game engines with DirectX 12, including an ECS architecture\nMultithreaded simulation, with our own thread class and scheduler\nClient-server architecture over UDP for a multiplayer game\n2D game engine and arcade games, including a demo with a car museum in Lyon\nFile archive with compression, .obj and .fbx reader, local and online saves"
+            "what": "",
+            "points": "Team projects in C++, with two to four people\n3D game engines with DirectX 12, including an ECS architecture\nMultithreaded simulation, with our own thread class and scheduler\nClient-server architecture over UDP for a multiplayer game\n2D game engine and arcade games, including a demo with a car museum in Lyon\nFile archive with compression, .obj and .fbx reader, local and online saves",
+            "not_in_pdf": false,
+            "project": ""
           },
           {
             "when": "2020 – 2023",
             "title": "General engineering degree, work-study",
             "place": "CESI, Rouen",
-            "points": "Team projects, with four to six people"
+            "what": "",
+            "points": "Team projects, with four to six people",
+            "not_in_pdf": false,
+            "project": ""
           }
         ]
       },
@@ -63,13 +81,19 @@
             "when": "2020 – 2023",
             "title": "Project engineer (work-study), nuclear ventilation",
             "place": "ECIA, Cherbourg",
-            "points": "Project organisation and management\nSizing of nuclear air-handling systems\nTechnical notes and operating procedures"
+            "what": "",
+            "points": "Project organisation and management\nSizing of nuclear air-handling systems\nTechnical notes and operating procedures",
+            "not_in_pdf": false,
+            "project": ""
           },
           {
             "when": "Late 2022",
             "title": "Engineering internship",
             "place": "University of Nevada, Reno, with the US Agricultural Research Service",
-            "points": "Four months of research on the environmental impact of wildfires"
+            "what": "",
+            "points": "Four months of research on the environmental impact of wildfires",
+            "not_in_pdf": false,
+            "project": ""
           }
         ]
       },
@@ -78,19 +102,39 @@
         "items": [
           {
             "when": "Engines",
-            "what": "Unreal Engine 5 (C++, Blueprints), Unity, custom DirectX 12 engine"
+            "title": "",
+            "place": "",
+            "what": "Unreal Engine 5 (C++, Blueprints), Unity, custom DirectX 12 engine",
+            "points": "",
+            "not_in_pdf": false,
+            "project": ""
           },
           {
             "when": "Programming",
-            "what": "C++, C#, Python (basics)"
+            "title": "",
+            "place": "",
+            "what": "C++, C#, Python (basics)",
+            "points": "",
+            "not_in_pdf": false,
+            "project": ""
           },
           {
             "when": "Libraries",
-            "what": "DirectX 12, OpenGL, SFML, Raylib, ImGui"
+            "title": "",
+            "place": "",
+            "what": "DirectX 12, OpenGL, SFML, Raylib, ImGui",
+            "points": "",
+            "not_in_pdf": false,
+            "project": ""
           },
           {
             "when": "Tools",
-            "what": "Visual Studio 2022, CMake"
+            "title": "",
+            "place": "",
+            "what": "Visual Studio 2022, CMake",
+            "points": "",
+            "not_in_pdf": false,
+            "project": ""
           }
         ]
       },
@@ -99,12 +143,20 @@
         "items": [
           {
             "when": "English",
+            "title": "",
+            "place": "",
             "what": "Fluent: TOEFL 100/120 (2020), TOEIC 950/990 (2023), two years living in England",
+            "points": "",
+            "not_in_pdf": false,
             "project": ""
           },
           {
             "when": "French",
+            "title": "",
+            "place": "",
             "what": "Native",
+            "points": "",
+            "not_in_pdf": false,
             "project": ""
           }
         ]
