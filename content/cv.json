@@ -3,44 +3,51 @@
     "title": "CV",
     "description": "CV of Clément Touratier, gameplay developer with Unreal Engine and C++: projects, education, experience, skills and languages.",
     "lead": "Engineer turned gameplay developer, working with Unreal Engine and C++.",
+    "location": "Lyon, France",
     "sections": [
       {
         "title": "Projects",
         "items": [
           {
             "when": "2026",
-            "what": "Unreal Engine plugin to control in-game speakers from a phone, created for the needs of a company, Earniverse. Fab release planned for early 2027",
-            "project": "connected-speaker"
+            "project": "connected-speaker",
+            "place": "Unreal Engine plugin, C++",
+            "points": [
+              "In-game speakers controlled from a phone, made for a company, Earniverse",
+              "Load-tested with 800 simulated phones on a packaged game",
+              "Fab release planned for early 2027"
+            ]
           },
           {
             "when": "2026",
-            "what": "online co-op game in development, with three animals and three abilities (Unreal Engine, Blueprints)",
-            "project": "co-op-prototype"
+            "project": "co-op-prototype",
+            "place": "Unreal Engine, Blueprints",
+            "points": [
+              "Online co-op game in development: three animals, three abilities, built around teamwork"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Student game demos",
+        "items": [
+          {
+            "when": "June – Sept. 2025",
+            "project": "the-armonizer",
+            "place": "Team lead, team of five",
+            "points": [
+              "Recruited the team: two developers, two artists and a communication lead",
+              "Led the whole project: adventure game demo with a story level and an arena",
+              "Took further our own low-level 3D engine, written with DirectX 12"
+            ]
           },
           {
-            "when": "2025",
-            "what": "multithreaded C++ simulation with our own thread class and scheduler (student project)",
-            "project": "multithreading"
-          },
-          {
-            "when": "2025",
-            "what": "adventure game demo on a DirectX 12 engine, as lead of a team of five (student project)",
-            "project": "the-armonizer"
-          },
-          {
-            "when": "2025",
-            "what": "slime game on our own DirectX 12 engine, made in three weeks by a team of three (student project)",
-            "project": "oozydventure"
-          },
-          {
-            "when": "2025",
-            "what": "3D game engine with an ECS architecture (student project)",
-            "project": "directx12-engine"
-          },
-          {
-            "when": "2025",
-            "what": "small multiplayer game with a client-server architecture over UDP (student project)",
-            "project": "multiplayer-server"
+            "when": "April 2025",
+            "project": "oozydventure",
+            "place": "Team of three, three weeks",
+            "points": [
+              "Slime game on our own DirectX 12 engine"
+            ]
           }
         ]
       },
@@ -49,13 +56,24 @@
         "items": [
           {
             "when": "2024 – 2026",
-            "what": "Bachelor's degree in software development, game engine specialisation (Gaming Campus, Lyon)",
-            "project": ""
+            "title": "Bachelor's degree in software development, game engine specialisation",
+            "place": "Gaming Campus, Lyon",
+            "points": [
+              "Team projects in C++, with two to four people",
+              "3D game engines with DirectX 12, including an ECS architecture",
+              "Multithreaded simulation, with our own thread class and scheduler",
+              "Client-server architecture over UDP for a multiplayer game",
+              "2D game engine and arcade games (brick breaker, shoot 'em up)",
+              "Saving, storing and loading data"
+            ]
           },
           {
             "when": "2020 – 2023",
-            "what": "General engineering degree, work-study (CESI, Rouen)",
-            "project": ""
+            "title": "General engineering degree, work-study",
+            "place": "CESI, Rouen",
+            "points": [
+              "Team projects, with four to six people"
+            ]
           }
         ]
       },
@@ -64,13 +82,21 @@
         "items": [
           {
             "when": "2020 – 2023",
-            "what": "Project engineer, work-study, nuclear ventilation: sizing of air-handling systems, technical notes, operating procedures, project management",
-            "project": ""
+            "title": "Project engineer (work-study), nuclear ventilation",
+            "place": "ECIA, Cherbourg",
+            "points": [
+              "Project organisation and management",
+              "Sizing of nuclear air-handling systems",
+              "Technical notes and operating procedures"
+            ]
           },
           {
-            "when": "4 months",
-            "what": "Engineering internship at the University of Nevada, Reno, with the US Agricultural Research Service: research on the environmental impact of wildfires",
-            "project": ""
+            "when": "Late 2022",
+            "title": "Engineering internship",
+            "place": "University of Nevada, Reno, with the US Agricultural Research Service",
+            "points": [
+              "Four months of research on the environmental impact of wildfires"
+            ]
           }
         ]
       },
@@ -79,23 +105,19 @@
         "items": [
           {
             "when": "Engines",
-            "what": "Unreal Engine 5 (C++, Blueprints), Unity, custom DirectX 12 engine",
-            "project": ""
+            "what": "Unreal Engine 5 (C++, Blueprints), Unity, custom DirectX 12 engine"
           },
           {
-            "when": "Languages",
-            "what": "C++, C#",
-            "project": ""
+            "when": "Programming",
+            "what": "C++, C#, Python (basics)"
           },
           {
             "when": "Libraries",
-            "what": "DirectX 12, OpenGL, SFML, Raylib, ImGui",
-            "project": ""
+            "what": "DirectX 12, OpenGL, SFML, Raylib, ImGui"
           },
           {
             "when": "Tools",
-            "what": "Visual Studio 2022, CMake",
-            "project": ""
+            "what": "Visual Studio 2022, CMake"
           }
         ]
       },

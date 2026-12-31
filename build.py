@@ -50,7 +50,7 @@ REQUIRED = {   # fields the pages cannot do without
     "legal": ["title", "sections"],
 }
 LISTS = {"services": dict, "featured": str, "nodes": dict, "projects": dict, "tags": str, "body": str, "media": dict,
-         "sections": dict, "items": dict}   # these fields must be lists, and of what
+         "sections": dict, "items": dict, "points": str}   # these fields must be lists, and of what
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 USED_MEDIA = set()   # the files of assets/media/ that a page shows, filled by media_url(): only these are published
 PAGES = []   # the finished pages, kept in memory until every one of them is ready
@@ -82,7 +82,9 @@ def check(data):
     for i, s in enumerate(data["cv"].get("sections", []), 1):
         need(s, ["title", "items"], f"cv, section {i}")
         for j, item in enumerate(s.get("items", []), 1):
-            need(item, ["when", "what"], f"cv, section {i}, line {j}")
+            need(item, ["when"], f"cv, section {i}, line {j}")
+            if not any(item.get(k) for k in ("title", "project", "what", "points")):
+                warnings.append(f"cv, section {i}, line {j}: nothing is written next to \"{item.get('when', '')}\".")
 
     fix_contact(data["site"].get("contact", {}), warnings)
     for i, s in enumerate(data["legal"].get("sections", []), 1):
@@ -589,16 +591,18 @@ def main():
     root = "../"
     cv = data["cv"]
 
-    def cv_text(item):   # a line about a project starts with its title, which opens its page
+    def cv_text(item):   # title (a linked project gives its own, which opens its page), place, text, then the list; each one is optional
         p = by_slug.get(item.get("project"))
-        link = f'<a href="{root}projects/{esc(p["slug"])}/index.html">{esc(p["title"])}</a>: ' if p else ""
-        return link + esc(item["what"])
+        title = f'<a href="{root}projects/{esc(p["slug"])}/index.html">{esc(item.get("title") or p["title"])}</a>' if p else esc(item.get("title", ""))
+        points = "".join(f"<li>{esc(t)}</li>" for t in item.get("points", []))
+        return ((f"<h3>{title}</h3>" if title else "") + (f'<p class="place">{esc(item["place"])}</p>' if item.get("place") else "")
+                + (f'<p>{esc(item["what"])}</p>' if item.get("what") else "") + (f"<ul>{points}</ul>" if points else ""))
 
     secs = "".join(f'<div class="cv-section"><h2>{esc(s["title"])}</h2>' +
-                   "".join(f'<div class="cv-row"><span>{esc(i["when"])}</span><span>{cv_text(i)}</span></div>' for i in s["items"]) +
+                   "".join(f'<div class="cv-row"><span>{esc(i["when"])}</span><div>{cv_text(i)}</div></div>' for i in s["items"]) +
                    "</div>" for s in cv["sections"])
     pdf = f'<p><a class="cta main" href="{media_url(cv["pdf"], root)}" download>{esc(UI["download_pdf"])}</a></p>' if cv.get("pdf") else ""
-    content = (f'<div class="wrap page-head"><h1>{esc(cv["title"])}</h1><p class="lead">{esc(cv["lead"])}</p>{pdf}</div>'
+    content = (f'<div class="wrap page-head"><h1>{esc(cv["title"])}</h1><p class="lead">{esc(cv["lead"])}{"<br>" + esc(cv["location"]) if cv.get("location") else ""}</p>{pdf}</div>'
                f'<section class="wrap" style="padding-top:0">{secs}</section>')
     write(OUT / "cv" / "index.html", page(tpl, site, root, f'{cv["title"]} · {site["name"]}', content, "cv",
                                          path="cv/", description=cv.get("description", "")))

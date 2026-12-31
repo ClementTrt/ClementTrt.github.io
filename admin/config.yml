@@ -141,6 +141,7 @@ collections:
               - {name: title, label: Titre, widget: string}
               - {name: description, label: Description pour Google, widget: text}
               - {name: lead, label: Introduction, widget: text}
+              - {name: location, label: Ville, widget: string, required: false}
               - name: sections
                 label: Rubriques
                 label_singular: une rubrique
@@ -154,10 +155,13 @@ collections:
                     label_singular: une ligne
                     widget: list
                     collapsed: true
-                    summary: "{{when}}"
+                    summary: "{{when}} {{title}}"
                     fields:
                       - {name: when, label: Période ou nom, widget: string}
-                      - {name: what, label: Texte, widget: text}
+                      - {name: title, label: Titre, widget: string, required: false, hint: "En gras : le poste ou le diplôme. Vide pour un projet lié : son titre s'affiche tout seul."}
+                      - {name: place, label: Lieu ou précision, widget: string, required: false, hint: "En gris sous le titre : entreprise et ville, école, taille de l'équipe."}
+                      - {name: what, label: Texte, widget: text, required: false}
+                      - {name: points, label: Liste à puces, label_singular: une puce, widget: list, required: false, field: {name: point, label: Puce, widget: string}}
                       - name: project
                         label: Projet lié (facultatif)
                         widget: relation
@@ -167,7 +171,7 @@ collections:
                         display_fields: ["projects.*.title"]
                         search_fields: ["projects.*.title"]
                         required: false
-                        hint: "Le titre du projet s'ajoute alors au début de la ligne, avec un lien vers sa page."
+                        hint: "Le titre de la ligne ouvre alors la page du projet."
               - {name: pdf, label: CV en PDF, widget: file, accept: application/pdf, required: false, choose_url: false, hint: "Visible par tous : sans adresse ni téléphone."}
 
       - name: a-propos
