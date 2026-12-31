@@ -597,9 +597,9 @@ def main():
     secs = "".join(f'<div class="cv-section"><h2>{esc(s["title"])}</h2>' +
                    "".join(f'<div class="cv-row"><span>{esc(i["when"])}</span><span>{cv_text(i)}</span></div>' for i in s["items"]) +
                    "</div>" for s in cv["sections"])
-    pdf = f'<p style="margin-top:20px"><a class="cta alt" href="{media_url(cv["pdf"], root)}">{esc(UI["download_pdf"])}</a></p>' if cv.get("pdf") else ""
-    content = (f'<div class="wrap page-head"><h1>{esc(cv["title"])}</h1><p class="lead">{esc(cv["lead"])}</p></div>'
-               f'<section class="wrap" style="padding-top:0">{secs}{pdf}</section>')
+    pdf = f'<p><a class="cta main" href="{media_url(cv["pdf"], root)}" download>{esc(UI["download_pdf"])}</a></p>' if cv.get("pdf") else ""
+    content = (f'<div class="wrap page-head"><h1>{esc(cv["title"])}</h1><p class="lead">{esc(cv["lead"])}</p>{pdf}</div>'
+               f'<section class="wrap" style="padding-top:0">{secs}</section>')
     write(OUT / "cv" / "index.html", page(tpl, site, root, f'{cv["title"]} · {site["name"]}', content, "cv",
                                          path="cv/", description=cv.get("description", "")))
 
