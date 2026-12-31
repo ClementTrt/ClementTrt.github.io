@@ -92,6 +92,12 @@
           "poster": "/assets/media/armonizer-tree-bridge.webp"
         },
         {
+          "type": "loop",
+          "src": "/assets/media/armonizer-arena-gameplay.mp4",
+          "caption": "Arena mode: waves of enemies",
+          "poster": "/assets/media/armonizer-arena-gameplay.webp"
+        },
+        {
           "type": "image",
           "src": "/assets/media/armonizer-arena-combat.webp",
           "caption": "Arena combat against several enemies"
@@ -227,6 +233,12 @@
       "training": true,
       "body": "A 3D game engine written in C++ on DirectX 12, built around an entity component system (ECS). Made in three weeks by a team of three, in March 2025.\n\nIt handles 3D rendering, collisions between boxes (AABB), simple physics and particles.\n\nTo show what it could do, we built a test scene and a playable space shooter, with three waves of enemies and a boss. The engine was then improved for Oozyd'venture.",
       "media": [
+        {
+          "type": "loop",
+          "src": "/assets/media/directx12-space-shooter.mp4",
+          "caption": "Space shooter made with the engine",
+          "poster": "/assets/media/directx12-space-shooter.webp"
+        },
         {
           "type": "image",
           "src": "/assets/media/directx12-space-scene.webp",
