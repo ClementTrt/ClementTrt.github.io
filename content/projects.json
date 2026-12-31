@@ -77,7 +77,7 @@
       ],
       "role": "Team lead",
       "training": true,
-      "body": "A first-person adventure game demo with two modes: a first story level, where you destroy parts of the scenery to move forward, and an arena with waves of enemies.\n\nI put together a team of five from different schools on my campus (two developers, two artists and a communication lead) and led the project for four months, from June to September 2025.\n\nThe game runs on a low-level 3D engine written with DirectX 12, which we took further for this project, including loading 3D models.\n\nIn the original story, the hero has supernatural arms and learns to read magic runes that nobody knows how to make any more. We ran short of people, so the runes themselves are not in the demo, but the mechanics born from that idea are.\n\nIt was my first long project as a lead. Coordinating code, art and communication taught me as much as the programming itself.",
+      "body": "A first-person adventure game demo with two modes: a first story level, where you destroy parts of the scenery to move forward, and an arena with waves of enemies.\n\nI put together a team of five from the tech, art and business schools of my campus (two developers, two artists and a communication lead) and led the project for four months, from June to September 2025.\n\nThe game runs on a low-level 3D engine written with DirectX 12, which we took further for this project, including loading 3D models from .obj files.\n\nThe scenery is part of the gameplay: the hammer breaks some of the walls and pushes boulders out of the way, and a tree can be cut down to make a bridge.\n\nIn the original story, the hero has supernatural arms and learns to read magic runes that nobody knows how to make any more. We ran short of people, so the runes themselves are not in the demo, but the mechanics born from that idea are.\n\nOn the technical side, I worked mostly on physics and rendering.\n\nIt was my first long project as a lead. Coordinating code, art and communication taught me as much as the programming itself.",
       "media": [
         {
           "type": "loop",
@@ -144,7 +144,7 @@
       ],
       "role": "Team",
       "training": true,
-      "body": "You play a slime in a post-apocalyptic world, long after humans have disappeared, where the surviving creatures have mutated and gained special abilities.\n\nThe slime can absorb objects from its surroundings and spit them back out. Doing so changes its size, which helps it get past obstacles.\n\nMade in three weeks by a team of three, in April 2025, on our own 3D engine: DirectX 12 for rendering, SFML for input and audio.",
+      "body": "You play a slime in a post-apocalyptic world, long after humans have disappeared, where the surviving creatures have mutated and gained special abilities.\n\nThe slime can absorb objects from its surroundings and spit them back out. Doing so changes its size, which helps it get past obstacles.\n\nWe started with a game design document covering the story and the gameplay. In the demo, characters give you tips and quests, and a boss that changes the colours of the world is waiting at the end.\n\nMade in three weeks by a team of three, in April 2025, on our own 3D engine: DirectX 12 for rendering, SFML for input and audio.\n\nI worked mainly on physics and rendering, and coordinated the team: sharing out the tasks, and helping to fix the bugs that held someone up. We shaped the gameplay together.",
       "media": [
         {
           "type": "loop",
@@ -243,7 +243,7 @@
       ],
       "role": "Team",
       "training": true,
-      "body": "A 3D game engine written in C++ on DirectX 12, built around an entity component system (ECS). Made in three weeks by a team of three, in March 2025.\n\nIt handles 3D rendering, collisions between boxes (AABB), simple physics and particles.\n\nTo show what it could do, we built a test scene and a playable space shooter, with three waves of enemies and a boss. The engine was then improved for Oozyd'venture.",
+      "body": "A 3D game engine written in C++ on DirectX 12, built around an entity component system (ECS). Made in three weeks by a team of three, in March 2025.\n\nIt handles 3D rendering, collisions between boxes (AABB), simple physics and particles.\n\nTo show what it could do, we built a test scene and a playable space shooter, with three waves of enemies and a boss. The engine was then improved for Oozyd'venture.\n\nMy part was mainly physics and rendering, along with coordinating the team's work.",
       "media": [
         {
           "type": "loop",
@@ -303,7 +303,7 @@
       ],
       "role": "Team",
       "training": true,
-      "body": "Spheres move and collide inside a cube, and the program shares the work between several threads. The panel in the video shows what each thread is doing.\n\nThe cube is divided into cells, grouped into packs. A scheduler gives a pack to each free thread, then another one as soon as the work is done.\n\nThe rule was not to use std::thread: we wrote our own thread class, a thread-safe queue and the scheduler. Made in two weeks by a team of two.",
+      "body": "Spheres move and collide inside a cube, and the program shares the work between several threads. The panel in the video shows what each thread is doing.\n\nThe cube is divided into cells, grouped into packs. A scheduler gives a pack to each free thread, then another one as soon as the work is done.\n\nThe simulation is heavy on purpose, to compare one thread with several. You choose how many threads to use, and colours show how the cube is shared out.\n\nThe rule was not to use std::thread: we wrote our own thread class, a thread-safe queue and the scheduler. Made in two weeks by a team of two.",
       "media": [
         {
           "type": "loop",
