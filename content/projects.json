@@ -80,6 +80,18 @@
       "body": "A first-person adventure game demo with two modes: a first story level, where you destroy parts of the scenery to move forward, and an arena with waves of enemies.\n\nI put together a team of five from different schools on my campus (two developers, two artists and a communication lead) and led the project for four months, from June to September 2025.\n\nThe game runs on a low-level 3D engine written with DirectX 12, which we took further for this project, including loading 3D models.\n\nIn the original story, the hero has supernatural arms and learns to read magic runes that nobody knows how to make any more. We ran short of people, so the runes themselves are not in the demo, but the mechanics born from that idea are.\n\nIt was my first long project as a lead. Coordinating code, art and communication taught me as much as the programming itself.",
       "media": [
         {
+          "type": "loop",
+          "src": "/assets/media/armonizer-golem-arrives.mp4",
+          "caption": "The golem arrives: last fight of the story level",
+          "poster": "/assets/media/armonizer-golem-arrives.webp"
+        },
+        {
+          "type": "loop",
+          "src": "/assets/media/armonizer-tree-bridge.mp4",
+          "caption": "Cutting down a tree to make a bridge",
+          "poster": "/assets/media/armonizer-tree-bridge.webp"
+        },
+        {
           "type": "image",
           "src": "/assets/media/armonizer-arena-combat.webp",
           "caption": "Arena combat against several enemies"
@@ -117,6 +129,19 @@
       "body": "You play a slime in a post-apocalyptic world, long after humans have disappeared, where the surviving creatures have mutated and gained special abilities.\n\nThe slime can absorb objects from its surroundings and spit them back out. Doing so changes its size, which helps it get past obstacles.\n\nMade in three weeks by a team of three, in April 2025, on our own 3D engine: DirectX 12 for rendering, SFML for input and audio.",
       "media": [
         {
+          "type": "loop",
+          "src": "/assets/media/oozydventure-boss-defeated.mp4",
+          "caption": "End of the boss fight",
+          "poster": "/assets/media/oozydventure-boss-defeated.webp",
+          "framing": "50 10 100"
+        },
+        {
+          "type": "loop",
+          "src": "/assets/media/oozydventure-open-gate.mp4",
+          "caption": "Throwing projectiles at a switch to open the gate",
+          "poster": "/assets/media/oozydventure-open-gate.webp"
+        },
+        {
           "type": "image",
           "src": "/assets/media/oozydventure-boss.webp",
           "caption": "Boss fight: the world turns red"
@@ -148,6 +173,20 @@
       "training": true,
       "body": "The ball is a character reduced to its head. Cover the bricks with blood before you break them, and the score multiplier goes up. Take damage, and it starts again from one.\n\nYou have five lives, and lose one each time you touch the saws spinning under the paddle. Bonuses give health, speed, points or a moment of invincibility.\n\nMade for Halloween in two weeks, by a team of two, in October 2024. It is written in C++ with SFML, with custom sprites and home-made sound effects and music.\n\nIt was my first team project after starting my C++ training. I practised object-oriented code, inheritance and templates, and learned which gameplay details make a simple game more fun.",
       "media": [
+        {
+          "type": "loop",
+          "src": "/assets/media/bloody-brick-breaker-gameplay.mp4",
+          "caption": "Level 1: bloody bricks, explosions and a rising multiplier",
+          "poster": "/assets/media/bloody-brick-breaker-gameplay.webp",
+          "framing": "50 10 100"
+        },
+        {
+          "type": "loop",
+          "src": "/assets/media/bloody-brick-breaker-level-2-gameplay.mp4",
+          "caption": "Level 2: the multiplier goes up to 97",
+          "poster": "/assets/media/bloody-brick-breaker-level-2-gameplay.webp",
+          "framing": "50 10 100"
+        },
         {
           "type": "image",
           "src": "/assets/media/bloody-brick-breaker-level-1.png",
